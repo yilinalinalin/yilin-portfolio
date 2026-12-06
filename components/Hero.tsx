@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, type Transition } from "framer-motion";
+import { TypeSwap } from "./TypeSwap";
 import { site } from "@/content/site";
 
 /*
  * Homepage hero, built from project_layout/Desktop - 3.svg (pose A) and Desktop - 4.svg (pose B).
  * It switches between the two on its own: the headline rewrites itself, the photos in the card
- * trade places, and the fortune cookie cracks open to show its message (and closes again).
+ * trade places.
  *
  * Every position is in that 1440 × 1024 design frame; u() turns design pixels into container widths.
  */
@@ -24,8 +25,8 @@ const HOLD_MS = 4500;
 
 /** The slice of the design frame the hero shows: y 140 to 860. */
 const VIEW_TOP = 140;
-/** …and from x 55, so the opened fortune cookie has room on the right. */
-const VIEW_X = 55;
+/** …and from x 10, which centres the composition (email bubble on the left to the wide photo card on the right). */
+const VIEW_X = 10;
 const VIEW_H = 720;
 
 const u = (n: number) => `${n / 14.4}cqw`;
@@ -46,9 +47,32 @@ function frameBox(x: number, y: number, w: number, h: number, deg = 0, top = VIE
 
 // ---------- The photo card ----------
 
-/** The card (its clip rect in the design): photos inside it are cut off at its edges. */
-const CARD = { x: 740.67, y: 153.673, w: 425, h: 557, deg: 5.57821 };
+/** The card (its clip rect in the design, widened from 425): photos inside it are cut off at its edges. */
+const CARD = { x: 740.67, y: 153.673, w: 600, h: 557, deg: 5.57821 };
 const RAD = (CARD.deg * Math.PI) / 180;
+
+/** The photo boxes below are from the design's 425-wide card; they're enlarged and spread out to fill the wider one. */
+const DESIGN_CARD_W = 425;
+const PHOTO_SCALE = 1.3;
+const SPREAD_X = 1.25;
+const SPREAD_Y = 1.1;
+/** Nudges the photo cluster up into the room the shorter (two-line) text leaves. */
+const PHOTO_LIFT = 34;
+
+/** A design photo box (rotated about its top-left), enlarged about its own centre and moved with the card's widening. */
+function grow([x, y, w, h, deg]: readonly number[]) {
+  const r = (deg * Math.PI) / 180;
+  const half = (W: number, H: number) => [(W / 2) * Math.cos(r) - (H / 2) * Math.sin(r), (W / 2) * Math.sin(r) + (H / 2) * Math.cos(r)];
+  const [hx, hy] = half(w, h);
+  const cx = x + hx;
+  const cy = y + hy;
+  const ncx = CARD.x + CARD.w / 2 + (cx - (CARD.x + DESIGN_CARD_W / 2)) * SPREAD_X;
+  const ncy = CARD.y + (cy - CARD.y) * SPREAD_Y - PHOTO_LIFT;
+  const W = w * PHOTO_SCALE;
+  const H = h * PHOTO_SCALE;
+  const [nhx, nhy] = half(W, H);
+  return [ncx - nhx, ncy - nhy, W, H, deg] as const;
+}
 
 /** A box given in the design frame, turned into the card's own (rotated) coordinates. */
 function inCard([x, y, w, h, deg]: readonly number[]) {
@@ -103,7 +127,7 @@ function PhotoCard({ pose }: { pose: Pose }) {
             key={p.name}
             className="absolute overflow-hidden"
             initial={false}
-            animate={{ ...inCard(s.box), opacity: s.opacity }}
+            animate={{ ...inCard(grow(s.box)), opacity: s.opacity }}
             transition={{ ...photoMove, opacity: { duration: 0.8, ease } }}
             style={{ zIndex: s.z, transformOrigin: "0 0", borderRadius: u(12) }}
           >
@@ -114,7 +138,7 @@ function PhotoCard({ pose }: { pose: Pose }) {
       })}
       <p
         className="absolute font-serif leading-[1.33] text-white"
-        style={{ left: u(30), top: u(30), width: u(370), fontSize: u(23.5), zIndex: 5 }}
+        style={{ left: u(30), top: u(30), width: u(CARD.w - 70), fontSize: u(23.5), zIndex: 5 }}
       >
         {CARD_TEXT}
       </p>
@@ -125,76 +149,9 @@ function PhotoCard({ pose }: { pose: Pose }) {
 /** The card's outline and corner handles, drawn above the photos (as in the design). */
 function CardFrame() {
   return (
-    <div style={frameBox(741.119, 154.22, 424, 556, CARD.deg)} className="pointer-events-none border border-white">
+    <div style={frameBox(CARD.x + 0.449, CARD.y + 0.547, CARD.w - 1, CARD.h - 1, CARD.deg)} className="pointer-events-none border border-white">
       <Handles />
     </div>
-  );
-}
-
-// ---------- The fortune cookie ----------
-
-/** Closed cookie (pose A) and the cracked-open one with its slip (pose B). */
-/** The design's cookie, drawn 1.3× larger, centred on the same spot for both. */
-const COOKIE_SCALE = 1.3;
-const COOKIE_CENTER = [1190, 425] as const;
-const COOKIE = centred(236, 295, 0);
-const FORTUNE = centred(441.96, 220.98, 7.75631);
-
-/** A box of the given size (scaled up), rotated about its top-left, whose centre lands on COOKIE_CENTER. */
-function centred(w: number, h: number, deg: number) {
-  const W = w * COOKIE_SCALE;
-  const H = h * COOKIE_SCALE;
-  const r = (deg * Math.PI) / 180;
-  const cx = (W / 2) * Math.cos(r) - (H / 2) * Math.sin(r);
-  const cy = (W / 2) * Math.sin(r) + (H / 2) * Math.cos(r);
-  return [COOKIE_CENTER[0] - cx, COOKIE_CENTER[1] - cy, W, H, deg] as const;
-}
-const FORTUNE_TEXT = "Good design should be as simple as water";
-
-function Cookie({ pose }: { pose: Pose }) {
-  const open = pose === "b";
-  // The two halves start pushed together and slide apart; the slip widens out from between them.
-  // The three pieces overlap by a sliver so no seam shows once they settle.
-  const half = (dir: 1 | -1) => ({
-    initial: false as const,
-    animate: open
-      ? { x: "0%", opacity: 1, transition: { x: { type: "spring" as const, stiffness: 120, damping: 21, delay: 0.38 }, opacity: { duration: 0.12, delay: 0.36 } } }
-      : { x: `${dir * 17}%`, opacity: 0, transition: { x: { duration: 0.4, delay: 0.15, ease }, opacity: { duration: 0.12, delay: 0.5 } } },
-  });
-  const layer = "absolute inset-0 bg-no-repeat [background-size:100%_100%]";
-  const bg = { backgroundImage: "url(/images/hero/fortune.webp)" };
-
-  return (
-    <>
-      <motion.div
-        aria-hidden={open}
-        style={{ ...frameBox(...COOKIE), transformOrigin: "50% 60%" }}
-        initial={false}
-        animate={
-          open
-            ? { rotate: [0, -9, 8, -5, 0], scale: [1, 1.02, 1.02, 1.04, 1.1], opacity: [1, 1, 1, 1, 0], transition: { duration: 0.5, times: [0, 0.2, 0.45, 0.7, 1] } }
-            : { rotate: 0, scale: 1, opacity: 1, transition: { delay: 0.5, type: "spring", stiffness: 260, damping: 16 } }
-        }
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized image */}
-        <img src="/images/hero/cookie.webp" alt="A fortune cookie" className="h-full w-full" draggable={false} />
-      </motion.div>
-
-      <div style={frameBox(...FORTUNE)} className="pointer-events-none" role="img" aria-label={open ? `A fortune cookie, cracked open: “${FORTUNE_TEXT}”` : undefined}>
-        <motion.div
-          className={layer}
-          style={bg}
-          initial={false}
-          animate={
-            open
-              ? { clipPath: "inset(0% 33% 0% 36%)", opacity: 1, transition: { clipPath: { duration: 0.75, delay: 0.5, ease }, opacity: { duration: 0.1, delay: 0.45 } } }
-              : { clipPath: "inset(0% 50% 0% 50%)", opacity: 0, transition: { clipPath: { duration: 0.35, ease }, opacity: { duration: 0.1, delay: 0.35 } } }
-          }
-        />
-        <motion.div className={layer} style={{ ...bg, clipPath: "inset(0 62% 0 0)" }} {...half(1)} />
-        <motion.div className={layer} style={{ ...bg, clipPath: "inset(0 0 0 65%)" }} {...half(-1)} />
-      </div>
-    </>
   );
 }
 
@@ -406,7 +363,7 @@ export function Hero() {
             <div className="opening-left">
               <div style={frameBox(89.4903, 563.539, 599, 172, -13.1953)} className="border border-white bg-[#1D1D1D]">
                 <h1 className="font-serif leading-[1.22] text-white" style={{ fontSize: u(39.5), padding: `${u(9)} ${u(20)}` }}>
-                  <Swap k={pose}>{headline}</Swap>
+                  <TypeSwap text={headline} />
                 </h1>
                 <Handles />
               </div>
@@ -424,16 +381,13 @@ export function Hero() {
               <span aria-hidden className="absolute rounded-full bg-white" style={frameBox(140.37, 541.18, 11, 11)} />
             </div>
 
-            <div className="opening-right">
-              <Cookie pose={pose} />
-            </div>
           </div>
         </div>
 
         {/* Phones: the words, buttons and logos, stacked */}
         <div className="w-full px-5 md:hidden">
           <h1 className="min-h-[3.6em] font-serif text-[26px] leading-[1.2] text-white">
-            <Swap k={pose}>{headline}</Swap>
+            <TypeSwap text={headline} />
           </h1>
           <div className="mt-6 flex items-center gap-4">
             <div className="h-10 w-[112px]">

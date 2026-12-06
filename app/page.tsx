@@ -2,6 +2,7 @@ import { projects, recognitions } from "@/content/site";
 import { WorkGrid, type WorkItem } from "@/components/ProjectRow";
 import { Hero } from "@/components/Hero";
 import { Opening } from "@/components/Opening";
+import { BlobFooter } from "@/components/BlobFooter";
 
 // Award cards (Globbbe, The Game of Equality, DataSense) are hidden for now; set to true to show
 // them again, which also brings back the All / Products / Awards chips above the grid.
@@ -55,11 +56,14 @@ export default function Home() {
       {/* Projects: products and awards in one grid, with tags to light up each kind */}
       {/* Full-bleed band in the Capybara.AI cover's colour (#1D1D1D) */}
       <div id="work" className="scroll-mt-0 bg-[#1D1D1D]">
-        <section className="mx-auto max-w-[1200px] px-5 pb-32 pt-16 md:px-[30px]">
+        <section className="mx-auto max-w-[1200px] px-5 pb-8 pt-16 md:px-[30px]">
           <h2 className="sr-only">Selected Projects</h2>
           <WorkGrid items={work} />
         </section>
       </div>
+
+      {/* Closing band: quote + hoverable half sphere rising out of the footer (components/BlobFooter.tsx) */}
+      <BlobFooter />
     </main>
   );
 }

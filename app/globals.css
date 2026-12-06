@@ -150,3 +150,9 @@ html[data-opening="reveal"] .opening-right {
   50% { transform: translateY(3px); }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
+
+/* Homepage closing band: the half sphere sits right on the footer, so drop the footer's top rule there. */
+body:has([data-blob-band]) .footer-rule { border-top-color: transparent; }
+
+/* Blinking text caret (BlobFooter's typing quote). */
+@keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
