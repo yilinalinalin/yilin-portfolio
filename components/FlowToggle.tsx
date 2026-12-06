@@ -10,7 +10,7 @@ export function FlowToggle({ views }: { views: FlowView[] }) {
   const view = views[active];
 
   return (
-    <div className="rounded-[4px] border border-rule bg-white/60 p-4 md:p-6">
+    <div className="rounded-[4px] border border-rule bg-white/[0.03] p-4 md:p-6">
       <div role="tablist" aria-label="Flow" className="inline-flex gap-1 rounded-full bg-well p-1">
         {views.map((v, i) => (
           <button

@@ -5,6 +5,7 @@ const green = "#00D47B";
 // The cream behind the other insight illustrations, so this card sits with them as a set.
 const cream = "#F2F4E7";
 
+// Sits on the cream of the illustration images beside it, so it keeps its own light colours.
 /** A two-column "before vs after" card: the left side greyed out, the right side in the accent. */
 export function CompareCard({ compare }: { compare: Compare }) {
   const { left, right, takeaway } = compare;
@@ -15,18 +16,18 @@ export function CompareCard({ compare }: { compare: Compare }) {
     >
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-[6px] bg-white/60 p-4">
-          <p className="font-medium text-subtle">{left.title}</p>
-          <div className="mt-3 border-t border-rule pt-3 text-subtle">
+          <p className="font-medium text-[#a3a3a3]">{left.title}</p>
+          <div className="mt-3 border-t border-[#d3d3d3] pt-3 text-[#a3a3a3]">
             <p>{left.quote}</p>
             <p className="mt-3 italic">{left.note}</p>
           </div>
         </div>
         <div className="rounded-[6px] p-4" style={{ backgroundColor: `${green}1f`, boxShadow: `inset 0 0 0 1px ${green}66` }}>
-          <p className="flex items-center gap-1.5 font-medium text-ink">
+          <p className="flex items-center gap-1.5 font-medium text-[#1c1c1c]">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: green }} aria-hidden />
             {right.title}
           </p>
-          <div className="mt-3 border-t pt-3 text-ink" style={{ borderColor: `${green}66` }}>
+          <div className="mt-3 border-t pt-3 text-[#1c1c1c]" style={{ borderColor: `${green}66` }}>
             <p>{right.lead}</p>
             <ul className="mt-2 space-y-1.5">
               {right.items.map((item) => (
@@ -41,7 +42,7 @@ export function CompareCard({ compare }: { compare: Compare }) {
           </div>
         </div>
       </div>
-      {takeaway && <p className="mt-5 text-center font-serif text-[1.15em] italic text-ink">{takeaway}</p>}
+      {takeaway && <p className="mt-5 text-center font-serif text-[1.15em] italic text-[#1c1c1c]">{takeaway}</p>}
     </div>
   );
 }

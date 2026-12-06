@@ -1,9 +1,14 @@
 "use client";
 import Image from "next/image";
 import { TransitionLink as Link } from "./PageTransition";
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { useState, type ReactNode } from "react";
 import { Reveal } from "./Reveal";
+import { CapyHoverCover } from "./CapyHoverCover";
+import { TapHoverCover } from "./TapHoverCover";
+import { LiveHoverCover } from "./LiveHoverCover";
+import { AlertsHoverCover } from "./AlertsHoverCover";
+import type { HoverCover } from "@/content/site";
 
 const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
 
@@ -14,8 +19,21 @@ function Cover({
   poster,
   background,
   placeholder,
+  hoverCover,
+  overlay,
+  cursorLabel,
+  layout,
 }: {
+  /** "side" (md up): a 2:1 card with the text in a left column and the animated cover on the right;
+   *  "side-right" mirrors it. */
+  layout?: "side" | "side-right";
+  /** Text laid over the cover's top-left corner (from md up). */
+  overlay?: ReactNode;
+  /** Replaces the mouse pointer over the cover with a pill that says this (e.g. "View case"). */
+  cursorLabel?: string;
   src: string | null;
+  /** Animated cover driven by the card's hover; takes the place of `src`. */
+  hoverCover?: HoverCover;
   alt: string;
   aspect: string;
   poster?: string;
@@ -24,26 +42,103 @@ function Cover({
   placeholder?: string;
 }) {
   const fit = background ? "object-contain" : "object-cover";
+  const isSide = layout === "side" || layout === "side-right";
+  // Custom cursor: follows the pointer with a light spring; mouse only, so touch never shows it.
+  const [pointer, setPointer] = useState(false);
+  const cx = useMotionValue(0);
+  const cy = useMotionValue(0);
+  const sx = useSpring(cx, { stiffness: 600, damping: 40, mass: 0.4 });
+  const sy = useSpring(cy, { stiffness: 600, damping: 40, mass: 0.4 });
+  const track = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    cx.set(e.clientX - r.left);
+    cy.set(e.clientY - r.top);
+  };
+  const cursorProps = cursorLabel
+    ? {
+        onPointerEnter: (e: React.PointerEvent<HTMLDivElement>) => {
+          if (e.pointerType !== "mouse") return;
+          // Start at the pointer instead of sliding in from the corner.
+          const r = e.currentTarget.getBoundingClientRect();
+          sx.jump(e.clientX - r.left);
+          sy.jump(e.clientY - r.top);
+          track(e);
+          setPointer(true);
+        },
+        onPointerMove: track,
+        onPointerLeave: () => setPointer(false),
+      }
+    : {};
   return (
-    <div className="relative overflow-hidden rounded-[8px] bg-[#333]" style={{ aspectRatio: aspect, backgroundColor: background }}>
-      {!src && placeholder && (
-        <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
-          <span className="font-serif text-[22px] leading-[1.25] text-white/70 md:text-[26px]">{placeholder}</span>
-        </div>
-      )}
-      {src && (
-        <motion.div
-          className="absolute inset-0"
-          variants={{ rest: { scale: 1 }, hover: { scale: 1.03 } }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {isVideo(src) ? (
-            <video src={src} poster={poster} aria-label={alt} className={`h-full w-full ${fit}`} autoPlay loop muted playsInline />
+    // The cursor pill sits outside the clipped cover, so it can hang past the card's edge instead of being cut off.
+    <div {...cursorProps} className={`relative ${cursorLabel && pointer ? "cursor-none" : ""}`}>
+      <div
+        // @container: overlay text sizes itself in cqw, i.e. in proportion to the cover's width.
+        className={`@container relative overflow-hidden rounded-[8px] ${isSide ? "aspect-[16/10] bg-[#1D1D1D] md:aspect-[2/1]" : "bg-[#1a1a1a]"}`}
+        style={{ aspectRatio: isSide ? undefined : aspect, backgroundColor: background }}
+      >
+        {!src && placeholder && (
+          <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
+            <span className="font-serif text-[22px] leading-[1.25] text-white/70 md:text-[26px]">{placeholder}</span>
+          </div>
+        )}
+        {/* With text over the cover, the artwork shrinks a little and drops below it, running off the
+            bottom edge like the reference layout. */}
+        {hoverCover === "capybara" && <CapyHoverCover selfHover={false} fill stage={overlay ? { width: 0.86, top: 0.155 } : undefined} />}
+        {/* TAP stays whole: it tucks up beside the text (its pieces clear the words) and its bottom edge
+            stops just inside the card, so nothing is cropped. */}
+        {hoverCover === "tap" && <TapHoverCover selfHover={false} fill stage={overlay ? { width: 0.73, top: 0.1 } : undefined} />}
+        {hoverCover === "live" && (
+          <LiveHoverCover selfHover={false} fill side={layout === "side"} stage={overlay && layout !== "side" ? { width: 0.8, top: 0.15 } : undefined} />
+        )}
+        {hoverCover === "alerts" && (
+          <AlertsHoverCover
+            selfHover={false}
+            fill
+            side={isSide ? (layout === "side-right" ? "left" : "right") : undefined}
+            stage={overlay && !isSide ? { width: 0.8, top: 0.15 } : undefined}
+          />
+        )}
+        {src && !hoverCover && (
+          <motion.div
+            className="absolute inset-0"
+            variants={{ rest: { scale: 1 }, hover: { scale: 1.03 } }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {isVideo(src) ? (
+              <video src={src} poster={poster} aria-label={alt} className={`h-full w-full ${fit}`} autoPlay loop muted playsInline />
+            ) : (
+              <Image src={src} alt={alt} fill sizes="(min-width: 1400px) 1100px, 100vw" className={fit} />
+            )}
+          </motion.div>
+        )}
+        {overlay &&
+          (layout === "side" ? (
+            // Left column, vertically centred, ~4% in from the left edge.
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden items-center pl-[4cqw] md:flex">{overlay}</div>
+          ) : layout === "side-right" ? (
+            // Right column, the mirror of "side": ~4% in from the right edge.
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-[35cqw] items-center pr-[4cqw] md:flex">{overlay}</div>
           ) : (
-            <Image src={src} alt={alt} fill sizes="(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw" className={fit} />
-          )}
-        </motion.div>
-      )}
+            // Top-left, like the reference: ~6% in from the left, ~8% down, statement up to ~47% wide.
+            <div className="pointer-events-none absolute left-0 top-0 z-20 hidden pl-[6.3cqw] pt-[7.5cqw] md:block">{overlay}</div>
+          ))}
+      </div>
+      <AnimatePresence>
+        {cursorLabel && pointer && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute left-0 top-0 z-30 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#1c1c1c] shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
+            style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {cursorLabel}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -59,6 +154,8 @@ export type WorkItem = {
   meta: string;
   description?: string;
   cover: string | null;
+  hoverCover?: HoverCover;
+  coverLayout?: "side" | "side-right";
   poster?: string;
   coverBackground?: string;
   /** Dark-tile label when there's no cover yet. */
@@ -78,23 +175,46 @@ const TAGS: { id: WorkTag | null; label: string; icon: string }[] = [
 
 // Soft raised pill; the selected one looks pressed in.
 const chipRaised =
-  "bg-gradient-to-b from-white to-[#f7f7f7] text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.06),inset_0_-2px_0_rgba(0,0,0,0.04)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_8px_18px_rgba(0,0,0,0.08),inset_0_-2px_0_rgba(0,0,0,0.04)]";
-const chipPressed = "bg-[#e8e8e8] text-ink shadow-[inset_0_2px_6px_rgba(0,0,0,0.14),inset_0_-1px_0_rgba(255,255,255,0.7)]";
+  "bg-gradient-to-b from-[#262626] to-[#1c1c1c] text-ink shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] hover:from-[#2c2c2c] hover:to-[#212121]";
+const chipPressed = "bg-[#101010] text-ink shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),inset_0_-1px_0_rgba(255,255,255,0.06)]";
 
 function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
   const tags = item.meta.split("/").join(" · ");
+  // Animated covers carry their text in the top-left corner instead of below (from md up; phones
+  // keep it under the cover, where there's room): a small label over a large serif statement,
+  // then the tags. Sizes are in cqw so the proportions hold at any width.
+  const textInCover = !!item.hoverCover;
+  // Side layout: a narrower column (~30% of the card) and slightly smaller statement, like the reference.
+  const side = item.coverLayout === "side" || item.coverLayout === "side-right";
+  const overlay = textInCover ? (
+    <div className={side ? "max-w-[31cqw]" : "max-w-[47cqw]"}>
+      <h3 className={`${side ? "text-[max(12px,1.1cqw)]" : "text-[max(12px,1.3cqw)]"} font-semibold leading-[1.3] tracking-[-0.01em] text-ink`}>
+        {item.title}
+        {item.inProgress && <span className="ml-2 font-normal text-subtle">In progress</span>}
+      </h3>
+      {item.description && (
+        <p className={`mt-[0.9cqw] font-serif ${side ? "text-[max(16px,2.2cqw)]" : "text-[max(18px,2.4cqw)]"} leading-[1.05] tracking-[-0.015em] text-ink`}>{item.description}</p>
+      )}
+      <p className="mt-[1.6cqw] inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-mono text-[max(10px,0.85cqw)] uppercase tracking-[0.06em] text-muted">{tags}</p>
+    </div>
+  ) : undefined;
   const body = (
     <motion.div initial="rest" whileHover="hover" animate="rest" className="group">
       <Cover
+        overlay={overlay}
+        layout={item.coverLayout}
+        cursorLabel={item.href?.startsWith("/") ? "View case" : item.inProgress ? "In progress" : undefined}
         src={item.cover}
+        hoverCover={item.hoverCover}
         poster={item.poster}
         background={item.coverBackground}
         placeholder={item.placeholder}
         alt={`${item.title} cover`}
-        aspect="1 / 1"
+        aspect="16 / 10"
       />
-      <div className="mt-3 flex items-baseline justify-between gap-4">
-        <h3 className="font-serif text-[18px] leading-[1.3] text-ink">
+      <div className={textInCover ? "md:hidden" : undefined}>
+      <div className="mt-4 flex items-baseline justify-between gap-4">
+        <h3 className="font-serif text-[22px] leading-[1.3] text-ink md:text-[26px]">
           {item.title}
           {item.inProgress && <span className="ml-2 align-middle font-sans text-[12px] text-subtle">In progress</span>}
           {item.href?.startsWith("http") && (
@@ -105,7 +225,8 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
         </h3>
         <p className="shrink-0 font-mono text-[12px] uppercase tracking-[0.06em] text-subtle">{tags}</p>
       </div>
-      {item.description && <p className="mt-1.5 max-w-[520px] text-[14px] leading-[1.45] text-muted">{item.description}</p>}
+      {item.description && <p className="mt-1.5 max-w-[620px] text-[15px] leading-[1.45] text-muted md:text-[16px]">{item.description}</p>}
+      </div>
     </motion.div>
   );
 
@@ -130,7 +251,7 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
 }
 
 /**
- * Every project as square cards, two to a row (one on phones), with Products / Awards / Creatives tags
+ * Every project as a wide card, one to a row, with Products / Awards / Creatives tags
  * on top. Picking a tag lights up its cards, moves them to the top, and dims the rest; "All" restores
  * everything in its original order.
  */
@@ -167,10 +288,10 @@ export function WorkGrid({ items }: { items: WorkItem[] }) {
         })}
       </div>
       )}
-      <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 md:gap-y-16">
+      <div className="grid grid-cols-1 gap-y-16 md:gap-y-28">
         {ordered.map((i) => (
           // `layout` slides each card to its new spot when a tag reorders the grid.
-          <motion.div key={i.key} layout transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={i.key} id={`project-${i.key}`} layout transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
             <WorkCard item={i} dimmed={active !== null && i.tag !== active} />
           </motion.div>
         ))}

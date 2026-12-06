@@ -66,7 +66,7 @@ export function Nav() {
       <motion.ul
         onMouseMove={(e) => pointer.set(window.matchMedia("(min-width: 768px)").matches ? e.clientY : e.clientX)}
         onMouseLeave={() => pointer.set(Infinity)}
-        className="flex items-end gap-2 rounded-[18px] border border-white/70 bg-white/55 p-[7px] shadow-[0_8px_30px_rgba(0,0,0,0.10),inset_0_0_0_0.5px_rgba(0,0,0,0.06)] backdrop-blur-xl md:flex-col md:items-start"
+        className="flex items-end gap-2 rounded-[18px] border border-white/10 bg-white/[0.07] p-[7px] shadow-[0_8px_30px_rgba(0,0,0,0.5),inset_0_0.5px_0_rgba(255,255,255,0.12)] backdrop-blur-xl md:flex-col md:items-start"
       >
         {items.map((item) => (
           <DockTile
@@ -114,9 +114,9 @@ function DockTile({
   const tile = (
     <motion.span
       style={{ width: size, height: size }}
-      className={`flex items-center justify-center rounded-[11px] ${item.icon ? "" : "bg-white shadow-[0_1px_2px_rgba(0,0,0,0.12)]"}`}
+      className={`flex items-center justify-center rounded-[11px] ${item.icon ? "" : "bg-[#2a2a2a] shadow-[0_1px_2px_rgba(0,0,0,0.4)]"}`}
     >
-      {/* An icon is a finished app tile, so it fills the slot; otherwise a white tile with a placeholder. */}
+      {/* An icon is a finished app tile, so it fills the slot; otherwise a grey tile with a placeholder. */}
       {item.icon ?? (
         <span aria-hidden className="size-[55%] rounded-[6px] border border-dashed border-subtle" />
       )}
@@ -156,7 +156,7 @@ function DockTile({
       {/* Label: above the tile on phones, beside it on desktop. */}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-black/5 bg-white/90 px-2 py-[3px] text-[12px] text-ink opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 md:bottom-auto md:left-full md:mb-0 md:ml-3 md:translate-x-0"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-white/10 bg-[#1c1c1c]/90 px-2 py-[3px] text-[12px] text-ink opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 md:bottom-auto md:left-full md:mb-0 md:ml-3 md:translate-x-0"
       >
         {item.label}
       </span>

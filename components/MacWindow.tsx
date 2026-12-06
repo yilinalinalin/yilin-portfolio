@@ -36,7 +36,7 @@ export function MacWindow({
       {open && (
         <motion.div
           key="backdrop"
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/15 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -52,10 +52,10 @@ export function MacWindow({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            className={`flex ${className} flex-col overflow-hidden rounded-[12px] border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.25)]`}
+            className={`flex ${className} flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#141414] shadow-[0_24px_70px_rgba(0,0,0,0.6)]`}
           >
             {/* Title bar */}
-            <div className="relative flex h-[38px] shrink-0 items-center border-b border-black/[0.08] bg-[#f6f6f6] px-3">
+            <div className="relative flex h-[38px] shrink-0 items-center border-b border-white/[0.08] bg-[#1f1f1f] px-3">
               <div className="group flex gap-2">
                 <button
                   type="button"
@@ -76,10 +76,10 @@ export function MacWindow({
             </div>
 
             {/* Body */}
-            <div className={`relative min-h-0 flex-1 bg-white ${bodyClassName}`}>{children}</div>
+            <div className={`relative min-h-0 flex-1 bg-[#141414] ${bodyClassName}`}>{children}</div>
 
             {footer && (
-              <div className="shrink-0 border-t border-black/[0.08] bg-[#fafafa] px-4 py-2.5">{footer}</div>
+              <div className="shrink-0 border-t border-white/[0.08] bg-[#1a1a1a] px-4 py-2.5">{footer}</div>
             )}
           </motion.div>
         </motion.div>

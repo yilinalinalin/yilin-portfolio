@@ -5,7 +5,6 @@ import { caseStudies } from "@/content/case-studies";
 import { CaseSidebar } from "@/components/CaseSidebar";
 import { CaseBlock } from "@/components/CaseBlocks";
 import { MediaFrame } from "@/components/MediaFrame";
-import { NextProject } from "@/components/NextProject";
 import { TransitionLink } from "@/components/PageTransition";
 import { Reveal } from "@/components/Reveal";
 
@@ -44,10 +43,6 @@ export default async function CasePage({ params }: { params: Params }) {
     .filter((s) => s.nav)
     .map((s) => ({ id: s.id, label: s.nav as string, group: s.navGroup }));
 
-  // The next written-up case study in home page order, wrapping around to the first.
-  const written = projects.filter((p) => caseStudies[p.slug] && !p.unlisted);
-  const next = written.length > 1 ? written[(written.findIndex((p) => p.slug === slug) + 1) % written.length] : null;
-
   return (
     <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-[64px] px-5 pb-40 pt-12 md:grid-cols-[160px_1fr] md:px-[30px] md:pt-[97px]">
       <CaseSidebar title={cs.title} blurb={cs.sidebarBlurb} items={nav} />
@@ -78,16 +73,6 @@ export default async function CasePage({ params }: { params: Params }) {
             ))}
           </section>
         ))}
-
-        {next && (
-          <NextProject
-            slug={next.slug}
-            title={next.title}
-            tagline={caseStudies[next.slug].tagline}
-            meta={next.meta}
-            cover={next.poster ?? next.covers[0] ?? ""}
-          />
-        )}
       </article>
     </main>
   );

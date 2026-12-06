@@ -37,7 +37,7 @@ const profiles: Record<Profile, ProfileData> = {
     handle: "@yilin_wang_",
     headline: "Prev. Design @TikTok, Phia | Red Dot Winner | NYU 26'",
     meta: ["Brooklyn, NY", "Joined July 2025"],
-    button: "#0f1419",
+    button: "#1d9bf0",
   },
 };
 
@@ -61,7 +61,7 @@ const Verified = ({ profile }: { profile: Profile }) =>
       <path d="M9.6 14.6 6.5 11.5l1.3-1.3 1.8 1.8 4.6-4.6 1.3 1.3z" fill="#fff" />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" className="size-[20px]" fill="none" stroke="#56687a" strokeWidth="1.6" aria-label="Verified">
+    <svg viewBox="0 0 24 24" className="size-[20px]" fill="none" stroke="#8b98a5" strokeWidth="1.6" aria-label="Verified">
       <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
       <path d="M8.8 12.2l2.2 2.2 4.2-4.6" />
     </svg>
@@ -75,7 +75,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
         <Image src="/images/dock/profile-banner.jpg" alt="" fill sizes="520px" className="object-cover" />
       </div>
       <div className="px-5">
-        <div className="-mt-[52px] size-[104px] overflow-hidden rounded-full border-4 border-white bg-white">
+        <div className="-mt-[52px] size-[104px] overflow-hidden rounded-full border-4 border-[#141414] bg-[#141414]">
           <Image
             src="/images/dock/profile-photo.jpg"
             alt="Yilin Wang"
@@ -89,9 +89,9 @@ function ProfileCard({ profile }: { profile: Profile }) {
           <h2 className="text-[22px] font-bold leading-tight text-ink">Yilin Wang</h2>
           <Verified profile={profile} />
         </div>
-        {p.handle && <p className="text-[15px] text-[#536471]">{p.handle}</p>}
+        {p.handle && <p className="text-[15px] text-[#8b98a5]">{p.handle}</p>}
         <p className="mt-2 text-[15px] leading-[1.4] text-ink">{p.headline}</p>
-        <p className="mt-2 text-[13px] text-[#536471]">{p.meta.join("  ·  ")}</p>
+        <p className="mt-2 text-[13px] text-[#8b98a5]">{p.meta.join("  ·  ")}</p>
 
         <a
           href={p.url}
@@ -108,7 +108,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
         </a>
 
         {p.about && (
-          <section className="mt-6 border-t border-black/[0.08] pt-5">
+          <section className="mt-6 border-t border-white/10 pt-5">
             <h3 className="text-[17px] font-semibold text-ink">About</h3>
             <div className="mt-2 space-y-2.5 text-[14px] leading-[1.5] text-ink/85">
               {p.about.map((t) => (
@@ -119,7 +119,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
         )}
 
         {p.skills && (
-          <section className="mt-5 rounded-[10px] border border-black/[0.08] p-4">
+          <section className="mt-5 rounded-[10px] border border-white/10 p-4">
             <h3 className="text-[14px] font-semibold text-ink">Top skills</h3>
             <p className="mt-1 text-[13px] leading-[1.5] text-ink/80">{p.skills.join(" · ")}</p>
           </section>

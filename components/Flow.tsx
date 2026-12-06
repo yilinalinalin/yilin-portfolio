@@ -42,7 +42,7 @@ const iconPaths: Record<FlowIcon, ReactNode> = {
 
 function StepIcon({ icon }: { icon: FlowIcon }) {
   return (
-    <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-accent">
+    <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#222] text-accent">
       <svg
         viewBox="0 0 24 24"
         width="18"
@@ -65,14 +65,14 @@ function Step({ st, outline }: { st: FlowStep; outline?: boolean }) {
     <div
       className={`min-w-[100px] flex-1 rounded-[3px] px-3 py-3 md:px-4 ${
         st.redundant
-          ? "border border-dashed border-[#e0a49a] bg-[#fbeeeb]"
+          ? "border border-dashed border-[#7a3a32] bg-[#2a1714]"
           : outline
             ? "border border-rule bg-transparent"
             : "bg-well"
       }`}
     >
       {st.icon && <StepIcon icon={st.icon} />}
-      <p className={`text-[14px] leading-[1.3] ${st.redundant ? "text-[#a8463a] line-through decoration-1" : "text-ink"}`}>
+      <p className={`text-[14px] leading-[1.3] ${st.redundant ? "text-[#e58a7c] line-through decoration-1" : "text-ink"}`}>
         {st.label}
       </p>
       {st.detail && <p className="mt-1 text-[12px] leading-[1.35] text-muted">{st.detail}</p>}

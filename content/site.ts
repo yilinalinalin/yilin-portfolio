@@ -5,11 +5,16 @@ export const site = {
   title: "Yilin Wang — Product Designer",
   description:
     "Yilin is a product designer who solves real problems in ways people actually enjoy using.",
+  /** Copied to the clipboard by the hero's "Email me" bubble. */
+  email: "wangyilin234@gmail.com",
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/yilin-wang-design" },
     { label: "Twitter", href: "https://x.com/yilin_wang_" },
   ],
 };
+
+/** Animated homepage covers that play on hover (components/CapyHoverCover.tsx, components/TapHoverCover.tsx, components/LiveHoverCover.tsx, components/AlertsHoverCover.tsx). */
+export type HoverCover = "capybara" | "tap" | "live" | "alerts";
 
 export type ProjectSummary = {
   slug: string;
@@ -20,6 +25,12 @@ export type ProjectSummary = {
   covers: [string | null, string | null];
   /** Fit the first cover inside the square, filling the rest with this color (e.g. the video's own background). */
   coverBackground?: string;
+  /** Homepage card only: an animated cover that replaces covers[0] there (covers[0] still feeds other spots). */
+  hoverCover?: HoverCover;
+  /** Homepage card, from md up: "side" puts the text in a left column and the animated cover in a
+   *  panel on the right (2:1 card); "side-right" mirrors it (text on the right). Default: text in the
+   *  top-left corner over the cover. */
+  coverLayout?: "side" | "side-right";
   /** A still used where a video can't play, like the next-project panel. */
   poster?: string;
   /** Set false to hide "Read more" (e.g. work in progress). */
@@ -36,6 +47,7 @@ export const projects: ProjectSummary[] = [
     meta: "TikTok/2024",
     description: "Two product pools designed to shorten TikTok Shop affiliate agencies' workflow by 40%.",
     covers: ["/images/covers/tap-pools.jpg", "/images/tap-2.png"],
+    hoverCover: "tap",
     hasCaseStudy: true,
   },
   {
@@ -45,6 +57,7 @@ export const projects: ProjectSummary[] = [
     description:
       "A mobile AI-powered stock news app that reached 10K DAU post-launch.",
     covers: ["/videos/capybara-cover.mp4", "/images/capybara-2.png"],
+    hoverCover: "capybara",
     hasCaseStudy: true,
   },
   {
@@ -55,6 +68,8 @@ export const projects: ProjectSummary[] = [
       "A live-stream data analysis and diagnosis feature that increased live-stream length by 1.5%.",
     covers: ["/videos/live-diagnosis-product-pin.mp4", "/images/live-diagnosis-2.png"],
     poster: "/images/covers/live-diagnosis-poster.jpg",
+    hoverCover: "live",
+    coverLayout: "side",
     hasCaseStudy: true,
   },
   {
@@ -63,6 +78,8 @@ export const projects: ProjectSummary[] = [
     meta: "Phia/2026",
     description: "A notification center designed from scratch that led to 20% GMV growth.",
     covers: ["/videos/alerts-center-cover.mp4", null],
+    hoverCover: "alerts",
+    coverLayout: "side-right",
     hasCaseStudy: false,
   },
   {

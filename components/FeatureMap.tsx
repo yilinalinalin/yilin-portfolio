@@ -45,7 +45,7 @@ export function FeatureMap({ groups }: { groups: FeatureMapGroup[] }) {
                       onClick={() => toggle(id)}
                       aria-expanded={isOpen}
                       className={`group flex h-full w-full flex-col rounded-[4px] border px-5 py-4 text-left transition-colors duration-300 ${
-                        isOpen ? "border-accent/40 bg-white" : "border-transparent bg-well hover:bg-[#e3e3e3]"
+                        isOpen ? "border-accent/40 bg-[#1e1e1e]" : "border-transparent bg-well hover:bg-[#1c1c1c]"
                       }`}
                     >
                       <span className="flex items-start justify-between gap-3">

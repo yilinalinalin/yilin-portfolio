@@ -83,7 +83,7 @@ function MapView({ onSelect }: { onSelect: (p: Place) => void }) {
     };
   }, [onSelect]);
 
-  return <div ref={el} className="absolute inset-0 bg-[#eef0f2]" />;
+  return <div ref={el} className="absolute inset-0 bg-[#1a1c1e]" />;
 }
 
 /** One photo, large, over the map. Arrows step through the place's photos. */

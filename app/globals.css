@@ -6,19 +6,20 @@
   --font-serif: "Montaga", Georgia, serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
 
-  --color-canvas: #f5f5f5;
-  --color-ink: #1c1c1c;
-  --color-muted: #858585;
-  --color-subtle: #a3a3a3;
-  --color-rule: #d3d3d3;
-  --color-well: #ebebeb;
-  --color-teal-tile: #d3e3e3;
-  --color-accent: #0051ff;
+  --color-canvas: #070707;
+  --color-ink: #ececec;
+  --color-muted: #9a9a9a;
+  --color-subtle: #6e6e6e;
+  --color-rule: #2a2a2a;
+  --color-well: #151515;
+  --color-teal-tile: #15302e;
+  --color-accent: #4d8bff;
 }
 
 html {
   background: var(--color-canvas);
   color: var(--color-ink);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
 }
@@ -30,13 +31,36 @@ body {
 }
 
 ::selection {
-  background: #cfe6e3;
+  background: #1f4a46;
 }
 
 
-/* Map window: calm, slightly desaturated OpenStreetMap tiles. */
+/* Homepage opening (components/Opening.tsx): <html data-opening> says where it is.
+   While it loads, the page can't scroll and the hero waits off to each side; as the hole opens,
+   the two halves of the hero drift in, like figures entering a scene. */
+html[data-opening="loading"],
+html[data-opening="reveal"] {
+  overflow: hidden;
+}
+html[data-opening="done"] .opening-overlay {
+  display: none;
+}
+html[data-opening="loading"] .opening-left {
+  opacity: 0 !important;
+  translate: -90px 0;
+}
+html[data-opening="loading"] .opening-right {
+  opacity: 0 !important;
+  translate: 90px 0;
+}
+html[data-opening="reveal"] .opening-left,
+html[data-opening="reveal"] .opening-right {
+  transition: translate 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.9s ease 0.45s;
+}
+
+/* Map window: OpenStreetMap tiles turned into a calm night map. */
 .map-soft {
-  filter: saturate(0.45) brightness(1.04) contrast(0.92);
+  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.85) contrast(0.9);
 }
 
 /* Song note: little music notes drifting up from the guinea pig. */
@@ -118,3 +142,11 @@ body {
   50% { transform: translateY(-10px) rotate(3deg); }
 }
 @media (prefers-reduced-motion: reduce) { .bubble { animation: none !important; } }
+
+/* Hero scroll arrow: a slow nudge downwards */
+.scroll-cue { animation: scroll-cue 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }

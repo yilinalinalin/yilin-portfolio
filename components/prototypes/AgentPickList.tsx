@@ -44,7 +44,7 @@ const creators: Creator[] = [
         commission: 20,
         minCommission: 15,
         confidence: "high",
-        swatch: "#d9e8e4",
+        swatch: "#1d2e2b",
         reasons: [
           { signal: "Category fit", evidence: "62% of this creator's last 30 days of GMV came from moisturizers." },
           { signal: "Price fit", evidence: "$18.90 sits inside her best-converting band ($12–$25)." },
@@ -59,7 +59,7 @@ const creators: Creator[] = [
         commission: 18,
         minCommission: 12,
         confidence: "medium",
-        swatch: "#efe2d3",
+        swatch: "#2e261c",
         reasons: [
           { signal: "Trend", evidence: "SPF searches up 3.1× week over week in her audience's region." },
           { signal: "Category fit", evidence: "Adjacent to skincare, but she has never posted SPF." },
@@ -74,7 +74,7 @@ const creators: Creator[] = [
         commission: 25,
         minCommission: 25,
         confidence: "low",
-        swatch: "#e4e0ef",
+        swatch: "#24212f",
         risk: "New merchant with 11 orders and no return data. Price is 3.5× her usual band.",
         reasons: [
           { signal: "Commission", evidence: "25% is the highest offer in skincare this week." },
@@ -89,7 +89,7 @@ const creators: Creator[] = [
         commission: 22,
         minCommission: 15,
         confidence: "high",
-        swatch: "#f2dcdc",
+        swatch: "#2f1e1e",
         reasons: [
           { signal: "Creator history", evidence: "Her last lip product video converted at 4.2%, about 2× her average." },
           { signal: "Price fit", evidence: "Impulse price point, inside her best band." },
@@ -112,7 +112,7 @@ const creators: Creator[] = [
         commission: 15,
         minCommission: 10,
         confidence: "high",
-        swatch: "#dedbd6",
+        swatch: "#26241f",
         reasons: [
           { signal: "Creator history", evidence: "Cookware is 48% of his GMV; skillet videos average 2× his views." },
           { signal: "Merchant reliability", evidence: "4.9 shop rating, samples available this week." },
@@ -126,7 +126,7 @@ const creators: Creator[] = [
         commission: 12,
         minCommission: 8,
         confidence: "medium",
-        swatch: "#d9e4ef",
+        swatch: "#1c2530",
         reasons: [
           { signal: "Category fit", evidence: "Fits his niche, but he posted a similar set 3 weeks ago." },
           { signal: "Price fit", evidence: "Inside his best-converting band ($10–$35)." },
@@ -140,7 +140,7 @@ const creators: Creator[] = [
         commission: 20,
         minCommission: 20,
         confidence: "low",
-        swatch: "#e6efd9",
+        swatch: "#222b1b",
         risk: "New merchant. 2 of 14 reviews mention late delivery.",
         reasons: [
           { signal: "Trend", evidence: "Air fryer recipes are his fastest-growing format (+40% views)." },
@@ -153,8 +153,8 @@ const creators: Creator[] = [
 
 const confStyle: Record<Confidence, string> = {
   high: "bg-teal-tile text-ink",
-  medium: "bg-[#efe8d6] text-ink",
-  low: "bg-[#fbeeeb] text-[#a8463a]",
+  medium: "bg-[#2c2718] text-ink",
+  low: "bg-[#2a1714] text-[#e58a7c]",
 };
 
 export function AgentPickList() {
@@ -196,7 +196,7 @@ export function AgentPickList() {
   );
 
   return (
-    <div className="overflow-hidden rounded-[6px] border border-rule bg-white text-ink">
+    <div className="overflow-hidden rounded-[6px] border border-rule bg-[#111] text-ink">
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-rule px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
@@ -221,7 +221,7 @@ export function AgentPickList() {
                 setConfirming(false);
               }}
               className={`rounded-full px-3 py-1 transition-colors ${
-                c.id === creatorId ? "bg-white shadow-sm" : "text-muted hover:text-ink"
+                c.id === creatorId ? "bg-[#2a2a2a] text-ink shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               {c.handle}
@@ -264,7 +264,7 @@ export function AgentPickList() {
                     </p>
 
                     {p.risk && st !== "rejected" && (
-                      <p className="mt-2 rounded-[3px] bg-[#fbeeeb] px-2.5 py-1.5 text-[12px] leading-[1.35] text-[#a8463a]">
+                      <p className="mt-2 rounded-[3px] bg-[#2a1714] px-2.5 py-1.5 text-[12px] leading-[1.35] text-[#e58a7c]">
                         Needs your review: {p.risk}
                       </p>
                     )}
@@ -282,7 +282,7 @@ export function AgentPickList() {
                           >
                             −
                           </button>
-                          <span className={`w-9 text-center tabular-nums ${belowFloor ? "text-[#a8463a]" : "text-ink"}`}>
+                          <span className={`w-9 text-center tabular-nums ${belowFloor ? "text-[#e58a7c]" : "text-ink"}`}>
                             {rate}%
                           </span>
                           <button
@@ -316,7 +316,7 @@ export function AgentPickList() {
                             <button
                               disabled={belowFloor}
                               onClick={() => set(p.id, "approved")}
-                              className="rounded-full bg-ink px-3 py-1 text-[12px] text-white disabled:bg-subtle"
+                              className="rounded-full bg-ink px-3 py-1 text-[12px] text-canvas disabled:bg-subtle"
                             >
                               Approve
                             </button>
@@ -341,7 +341,7 @@ export function AgentPickList() {
                     </div>
 
                     {belowFloor && st === "pending" && (
-                      <p className="mt-1.5 text-[12px] text-[#a8463a]">
+                      <p className="mt-1.5 text-[12px] text-[#e58a7c]">
                         Below the merchant&apos;s floor of {p.minCommission}%. They&apos;d decline this offer.
                       </p>
                     )}
@@ -395,7 +395,7 @@ export function AgentPickList() {
                 Send {approved.length || ""} to {creator.handle}
               </button>
             ) : (
-              <div className="mt-3 rounded-[4px] border border-rule bg-white p-3">
+              <div className="mt-3 rounded-[4px] border border-rule bg-[#181818] p-3">
                 <p className="text-[12px] leading-[1.4]">
                   Send these offers? {creator.handle} will see them in their inbox.
                 </p>

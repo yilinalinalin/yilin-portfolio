@@ -2,6 +2,7 @@ import type { Block } from "@/content/types";
 import { Carousel } from "./Carousel";
 import { MediaFrame } from "./MediaFrame";
 import { Reveal } from "./Reveal";
+import { TransitionLink } from "./PageTransition";
 import { Prototype } from "./prototypes";
 import { FeatureMap } from "./FeatureMap";
 import { Flow } from "./Flow";
@@ -96,17 +97,29 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                 </ul>
               </div>
             )}
-            {block.link && (
-              <a
-                href={block.link.href}
-                className="group mt-4 inline-flex items-center gap-1.5 self-start text-[14px] text-accent"
-              >
-                {block.link.label}
-                <span aria-hidden className="transition-transform duration-300 group-hover:translate-y-0.5">
-                  ↓
-                </span>
-              </a>
-            )}
+            {/* "#section" scrolls down this page; "/work/..." opens another case with the page transition. */}
+            {block.link &&
+              (block.link.href.startsWith("/") ? (
+                <TransitionLink
+                  href={block.link.href}
+                  className="group mt-4 inline-flex items-center gap-1.5 self-start text-[14px] text-accent"
+                >
+                  {block.link.label}
+                  <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </TransitionLink>
+              ) : (
+                <a
+                  href={block.link.href}
+                  className="group mt-4 inline-flex items-center gap-1.5 self-start text-[14px] text-accent"
+                >
+                  {block.link.label}
+                  <span aria-hidden className="transition-transform duration-300 group-hover:translate-y-0.5">
+                    ↓
+                  </span>
+                </a>
+              ))}
           </div>
         </Reveal>
       );
@@ -191,7 +204,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
       );
     case "persona":
       return (
-        <Reveal className="rounded-[4px] border border-rule bg-white/60 p-5 md:p-7">
+        <Reveal className="rounded-[4px] border border-rule bg-white/[0.03] p-5 md:p-7">
           <div className="flex items-start gap-4">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-well md:h-16 md:w-16">
               {block.avatar?.src && <MediaFrame media={{ ...block.avatar, aspect: "1/1" }} />}
@@ -217,7 +230,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                     <p className={eyebrow}>{col.title}</p>
                     <ol className={`mt-3 grid grid-cols-1 gap-[6px] sm:grid-cols-2 ${col.items.length >= 4 ? "lg:grid-cols-4" : col.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
                       {col.items.map((it, i) => (
-                        <li key={i} className="rounded-[3px] bg-white px-4 py-4">
+                        <li key={i} className="rounded-[3px] bg-[#1f1f1f] px-4 py-4">
                           <span className="font-serif text-[26px] leading-none text-accent">{i + 1}</span>
                           <p className="mt-3 text-[14px] leading-[1.35] text-ink">{label(it)}</p>
                           {detail(it) && <p className="mt-1 text-[12px] leading-[1.4] text-muted">{detail(it)}</p>}
@@ -319,7 +332,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
       return (
         <Reveal className="grid grid-cols-1 gap-[6px] md:grid-cols-2">
           {block.items.map((pool, i) => (
-            <div key={pool.name} className="flex flex-col rounded-[4px] border border-rule bg-white/60 p-5 md:p-7">
+            <div key={pool.name} className="flex flex-col rounded-[4px] border border-rule bg-white/[0.03] p-5 md:p-7">
               <p className={eyebrow}>
                 Pool {i + 1} · for {pool.user}
               </p>
@@ -382,12 +395,12 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
         <Reveal>
           {/* A 1px gap over a rule-colored card draws the lines between cells, in any grid shape */}
           <div
-            className={`grid grid-cols-1 gap-px overflow-hidden rounded-[16px] border border-rule bg-rule shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${
-              block.items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+            className={`grid grid-cols-1 gap-px overflow-hidden rounded-[16px] border border-rule bg-rule shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${
+              block.items.length === 1 ? "" : block.items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
             }`}
           >
             {block.items.map((m) => (
-              <div key={m.label} className="flex flex-col bg-[#f4f8ff] px-7 py-8 md:px-9 md:py-10">
+              <div key={m.label} className="flex flex-col bg-[#0c1426] px-7 py-8 md:px-9 md:py-10">
                 {/* The cell is a size container, so the number scales to fit its cell on any screen */}
                 <div className="@container flex flex-1 flex-col">
                   <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">{m.label}</p>
