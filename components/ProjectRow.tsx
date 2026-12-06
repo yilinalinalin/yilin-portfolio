@@ -1,8 +1,8 @@
 "use client";
 import Image from "next/image";
 import { TransitionLink as Link } from "./PageTransition";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import { useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Reveal } from "./Reveal";
 import { CapyHoverCover } from "./CapyHoverCover";
 import { TapHoverCover } from "./TapHoverCover";
@@ -178,7 +178,24 @@ const chipRaised =
   "bg-gradient-to-b from-[#262626] to-[#1c1c1c] text-ink shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] hover:from-[#2c2c2c] hover:to-[#212121]";
 const chipPressed = "bg-[#101010] text-ink shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),inset_0_-1px_0_rgba(255,255,255,0.06)]";
 
+/** True on touch screens (no hover), where the animated covers play by themselves instead. */
+function useNoHover() {
+  const [noHover, setNoHover] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setNoHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return noHover;
+}
+
 function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
+  // Phones can't hover, so an animated cover plays once most of the card is on screen and resets when it scrolls away.
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.6 });
+  const autoPlay = useNoHover() && !!item.hoverCover && inView;
   const tags = item.meta.split("/").join(" · ");
   // Animated covers carry their text in the top-left corner instead of below (from md up; phones
   // keep it under the cover, where there's room): a small label over a large serif statement,
@@ -199,7 +216,7 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
     </div>
   ) : undefined;
   const body = (
-    <motion.div initial="rest" whileHover="hover" animate="rest" className="group">
+    <motion.div ref={ref} initial="rest" whileHover="hover" animate={autoPlay ? "hover" : "rest"} className="group">
       <Cover
         overlay={overlay}
         layout={item.coverLayout}
