@@ -140,12 +140,12 @@ export function Opening() {
         animate={{ opacity: out ? 0 : 1 }}
         transition={{ duration: out ? 0.6 : 0.8, delay: out ? 0.15 : 0.3 }}
       >
-        <p className="font-serif text-[26px] leading-[1.1] md:text-[32px]">Yilin Wang</p>
-        <p className="mt-1 whitespace-pre font-serif text-[26px] leading-[1.1] md:text-[32px]">
+        <p className="font-serif text-xl leading-[1.1] md:text-2xl">Yilin Wang</p>
+        <p className="mt-1 whitespace-pre font-serif text-xl leading-[1.1] md:text-2xl">
           {ROLE.slice(0, shown)}
           <span className="font-sans font-light italic text-white/35">{"/".repeat(Math.min(3, ROLE.length - shown))}</span>
         </p>
-        <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.06em] text-white/45">
+        <p className="mt-4 font-sans text-xs uppercase tracking-[0.06em] text-white/45">
           Loading <span className="tabular-nums">{String(pct).padStart(3, "0")}</span>
         </p>
       </motion.div>

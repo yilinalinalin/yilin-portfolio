@@ -88,7 +88,7 @@ export function BlobFooter() {
         <Blobs centerY={0} radiusPx={RADIUS} onHoverChange={(over) => over && type()} />
       </div>
       <p
-        className="pointer-events-none absolute inset-x-0 px-5 text-center text-[18px] text-ink"
+        className="pointer-events-none absolute inset-x-0 px-5 text-center text-sm text-ink"
         style={{ bottom: `calc(min(${RADIUS}px, 32vw) + 34px)` }}
       >
         {/* The invisible full line holds the width, so the typed text grows from its left edge

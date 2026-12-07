@@ -19,7 +19,7 @@ export type FlowData = {
   variant?: "filled" | "outline";
 };
 
-const eyebrow = "text-[11px] uppercase tracking-[0.08em] text-subtle";
+const eyebrow = "text-xs uppercase tracking-[0.08em] text-subtle";
 
 const iconPaths: Record<FlowIcon, ReactNode> = {
   // A storefront.
@@ -72,11 +72,11 @@ function Step({ st, outline }: { st: FlowStep; outline?: boolean }) {
       }`}
     >
       {st.icon && <StepIcon icon={st.icon} />}
-      <p className={`text-[14px] leading-[1.3] ${st.redundant ? "text-[#e58a7c] line-through decoration-1" : "text-ink"}`}>
+      <p className={`text-sm leading-[1.3] ${st.redundant ? "text-[#e58a7c] line-through decoration-1" : "text-ink"}`}>
         {st.label}
       </p>
-      {st.detail && <p className="mt-1 text-[12px] leading-[1.35] text-muted">{st.detail}</p>}
-      {st.time && <p className="mt-2 text-[11px] uppercase tracking-[0.06em] text-subtle">{st.time}</p>}
+      {st.detail && <p className="mt-1 text-xs leading-[1.35] text-muted">{st.detail}</p>}
+      {st.time && <p className="mt-2 text-xs uppercase tracking-[0.06em] text-subtle">{st.time}</p>}
     </div>
   );
 }
@@ -127,7 +127,7 @@ export function Flow({ title, steps, total, variant }: FlowData) {
           </div>
         ))}
       </div>
-      {total && <p className="mt-3 text-[14px] leading-[1.4] text-muted">{total}</p>}
+      {total && <p className="mt-3 text-sm leading-[1.4] text-muted">{total}</p>}
     </div>
   );
 }

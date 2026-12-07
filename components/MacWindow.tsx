@@ -70,7 +70,7 @@ export function MacWindow({
                 <span aria-hidden className="size-3 rounded-full bg-[#febc2e] ring-[0.5px] ring-black/10" />
                 <span aria-hidden className="size-3 rounded-full bg-[#28c840] ring-[0.5px] ring-black/10" />
               </div>
-              <p className="pointer-events-none absolute inset-x-0 text-center text-[13px] font-medium text-ink/80">
+              <p className="pointer-events-none absolute inset-x-0 text-center text-sm font-medium text-ink/80">
                 {title}
               </p>
             </div>

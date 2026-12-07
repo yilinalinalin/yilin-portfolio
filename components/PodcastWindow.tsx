@@ -20,8 +20,8 @@ export function PodcastWindow({ open, onClose }: { open: boolean; onClose: () =>
       bodyClassName="overflow-y-auto"
     >
       <div className="p-5 sm:p-8">
-        <h2 className="text-[22px] font-semibold tracking-[-0.01em] text-ink">Thinking</h2>
-        <p className="mt-1 max-w-[560px] text-[13px] leading-[1.5] text-muted">
+        <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink">Thinking</h2>
+        <p className="mt-1 max-w-[560px] text-sm leading-[1.5] text-muted">
           Welcome to Yilin&apos;s inspo library. These are podcasts and pieces that have consistently shaped how I think and build.
         </p>
 
@@ -39,14 +39,14 @@ export function PodcastWindow({ open, onClose }: { open: boolean; onClose: () =>
                 <div className="relative mx-auto aspect-square w-[64%] overflow-hidden rounded-[6px] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-transform duration-500 group-hover:scale-[1.03]">
                   <Image src={p.cover} alt="" fill sizes="180px" className="object-cover" />
                 </div>
-                <p className="mt-5 text-[12px] font-medium text-white/65">
+                <p className="mt-5 text-xs font-medium text-white/65">
                   {p.show} · {p.date}
                 </p>
-                <p className="mt-1 line-clamp-2 text-[16px] font-bold leading-[1.3]">{p.title}</p>
-                {p.description && <p className="mt-1 line-clamp-2 text-[13px] leading-[1.4] text-white/85">{p.description}</p>}
+                <p className="mt-1 line-clamp-2 text-base font-bold leading-[1.3]">{p.title}</p>
+                {p.description && <p className="mt-1 line-clamp-2 text-sm leading-[1.4] text-white/85">{p.description}</p>}
                 {/* Pinned to the bottom so the play buttons line up across cards */}
                 <div className="mt-auto pt-5">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-[14px] font-semibold backdrop-blur transition-colors group-hover:bg-white/30">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold backdrop-blur transition-colors group-hover:bg-white/30">
                     {p.duration ? play : <span aria-hidden>↗</span>}
                     {p.duration ?? "Read"}
                   </span>

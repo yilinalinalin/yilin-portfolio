@@ -11,7 +11,7 @@ export function CompareCard({ compare }: { compare: Compare }) {
   const { left, right, takeaway } = compare;
   return (
     <div
-      className="flex h-full w-full flex-col justify-center p-[7%] text-left text-[clamp(11px,2.4vw,14px)] leading-[1.35]"
+      className="flex h-full w-full flex-col justify-center p-[7%] text-left fs-even [--fluid-fs:clamp(12px,2.4vw,14px)] leading-[1.35]"
       style={{ backgroundColor: cream }}
     >
       <div className="grid grid-cols-2 gap-3">

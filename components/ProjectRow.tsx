@@ -79,7 +79,7 @@ function Cover({
       >
         {!src && placeholder && (
           <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
-            <span className="font-serif text-[22px] leading-[1.25] text-white/70 md:text-[26px]">{placeholder}</span>
+            <span className="font-serif text-xl leading-[1.25] text-white/70">{placeholder}</span>
           </div>
         )}
         {/* With text over the cover, the artwork shrinks a little and drops below it, running off the
@@ -128,7 +128,7 @@ function Cover({
         {cursorLabel && pointer && (
           <motion.span
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-30 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#1c1c1c] shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
+            className="pointer-events-none absolute left-0 top-0 z-30 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-[#1c1c1c] shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
             style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -205,14 +205,14 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
   const side = item.coverLayout === "side" || item.coverLayout === "side-right";
   const overlay = textInCover ? (
     <div className={side ? "max-w-[31cqw]" : "max-w-[47cqw]"}>
-      <h3 className={`${side ? "text-[max(12px,1.1cqw)]" : "text-[max(12px,1.3cqw)]"} font-semibold leading-[1.3] tracking-[-0.01em] text-ink`}>
+      <h3 className={`${side ? "fs-even [--fluid-fs:max(12px,1.1cqw)]" : "fs-even [--fluid-fs:max(12px,1.3cqw)]"} font-semibold leading-[1.3] tracking-[-0.01em] text-ink`}>
         {item.title}
         {item.inProgress && <span className="ml-2 font-normal text-subtle">In progress</span>}
       </h3>
       {item.description && (
-        <p className={`mt-[0.9cqw] font-serif ${side ? "text-[max(16px,2.2cqw)]" : "text-[max(18px,2.4cqw)]"} leading-[1.05] tracking-[-0.015em] text-ink`}>{item.description}</p>
+        <p className={`mt-[0.9cqw] font-serif ${side ? "fs-even [--fluid-fs:max(16px,2.2cqw)]" : "fs-even [--fluid-fs:max(18px,2.4cqw)]"} leading-[1.05] tracking-[-0.015em] text-ink`}>{item.description}</p>
       )}
-      <p className="mt-[1.6cqw] inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-mono text-[max(10px,0.85cqw)] uppercase tracking-[0.06em] text-muted">{tags}</p>
+      <p className="mt-[1.6cqw] inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-sans fs-even [--fluid-fs:max(10px,0.85cqw)] uppercase tracking-[0.06em] text-muted">{tags}</p>
     </div>
   ) : undefined;
   const body = (
@@ -231,18 +231,18 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
       />
       <div className={textInCover ? "md:hidden" : undefined}>
       <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="font-serif text-[22px] leading-[1.3] text-ink md:text-[26px]">
+        <h3 className="font-serif text-xl leading-[1.3] text-ink">
           {item.title}
-          {item.inProgress && <span className="ml-2 align-middle font-sans text-[12px] text-subtle">In progress</span>}
+          {item.inProgress && <span className="ml-2 align-middle font-sans text-xs text-subtle">In progress</span>}
           {item.href?.startsWith("http") && (
-            <span aria-hidden className="ml-1.5 inline-block font-sans text-[14px] text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+            <span aria-hidden className="ml-1.5 inline-block font-sans text-sm text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
               ↗
             </span>
           )}
         </h3>
-        <p className="shrink-0 font-mono text-[12px] uppercase tracking-[0.06em] text-subtle">{tags}</p>
+        <p className="shrink-0 font-sans text-xs uppercase tracking-[0.06em] text-subtle">{tags}</p>
       </div>
-      {item.description && <p className="mt-1.5 max-w-[620px] text-[15px] leading-[1.45] text-muted md:text-[16px]">{item.description}</p>}
+      {item.description && <p className="mt-1.5 max-w-[620px] text-base leading-[1.45] text-muted">{item.description}</p>}
       </div>
     </motion.div>
   );
@@ -291,15 +291,15 @@ export function WorkGrid({ items }: { items: WorkItem[] }) {
               disabled={empty}
               aria-pressed={on}
               onClick={() => setActive(t.id)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] transition-[box-shadow,background-color] duration-200 ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-[box-shadow,background-color] duration-200 ${
                 on ? chipPressed : empty ? `${chipRaised} cursor-default opacity-50 hover:shadow-none` : chipRaised
               }`}
             >
-              <span aria-hidden className="text-[16px] leading-none">
+              <span aria-hidden className="text-base leading-none">
                 {t.icon}
               </span>
               {t.label}
-              {empty && <span className="text-[12px] text-subtle">Soon</span>}
+              {empty && <span className="text-xs text-subtle">Soon</span>}
             </button>
           );
         })}

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, type Transition } from "framer-motion";
 import { TypeSwap } from "./TypeSwap";
 import { site } from "@/content/site";
@@ -29,7 +29,10 @@ const VIEW_TOP = 140;
 const VIEW_X = 10;
 const VIEW_H = 720;
 
-const u = (n: number) => `${n / 14.4}cqw`;
+/** Design pixels → length. --u is set on each canvas: 1/1440 of its width on desktop, 1/680 on phones. */
+const u = (n: number) => `calc(${n} * var(--u))`;
+/** Font size in design pixels, snapped to an even whole pixel (see .hero-fs in globals.css). */
+const fs = (n: number) => ({ "--fs": String(n) }) as CSSProperties;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** A design-frame box: x, y, width, height and rotation, as in the Figma export (rotated about its top-left). */
@@ -137,8 +140,8 @@ function PhotoCard({ pose }: { pose: Pose }) {
         );
       })}
       <p
-        className="absolute font-serif leading-[1.33] text-white"
-        style={{ left: u(30), top: u(30), width: u(CARD.w - 70), fontSize: u(23.5), zIndex: 5 }}
+        className="hero-fs absolute font-serif leading-[1.33] text-white"
+        style={{ left: u(30), top: u(30), width: u(CARD.w - 70), zIndex: 5, ...fs(24) }}
       >
         {CARD_TEXT}
       </p>
@@ -227,6 +230,7 @@ const CV_ARROWS = [
 const cvBox = (x: number, y: number, w: number, h: number, deg = 0) => frameBox(x, y, w, h, deg, 0, 0);
 
 function CvBlock() {
+  const uid = useId().replace(/:/g, "");
   return (
     <div style={frameBox(CV_AT[0], CV_AT[1], 540, 197)}>
       <div style={cvBox(4.83838, 4.15948, 402.724, 188.711)} className="border border-white bg-[#1D1D1D]">
@@ -235,14 +239,14 @@ function CvBlock() {
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 540 197">
         <defs>
           {CV_ARROWS.map(({ id, from, to, g: [x1, y1, x2, y2] }) => (
-            <linearGradient key={id} id={id} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
+            <linearGradient key={id} id={`${id}-${uid}`} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
               <stop stopColor={from} />
               <stop offset="1" stopColor={to} />
             </linearGradient>
           ))}
         </defs>
         {CV_ARROWS.map(({ id, d }) => (
-          <path key={id} d={d} fill={`url(#${id})`} fillOpacity="0.6" />
+          <path key={id} d={d} fill={`url(#${id}-${uid})`} fillOpacity="0.6" />
         ))}
       </svg>
       <ul aria-label="Worked with">
@@ -256,20 +260,20 @@ function CvBlock() {
       <span aria-hidden className="absolute rounded-full bg-white" style={cvBox(404.773, 104.602, 11, 11)} />
       <span aria-hidden className="absolute rounded-full bg-white" style={cvBox(414.43, 114.258, 23, 23)} />
       <div style={cvBox(398.099, 131.943, 137, 49, -6.673)}>
-        <CvLink style={{ fontSize: u(21) }} />
+        <CvLink className="hero-fs" style={fs(20)} />
       </div>
     </div>
   );
 }
 
 /** "View CV": opens the résumé PDF in a new tab. */
-function CvLink({ className, style }: { className?: string; style?: CSSProperties }) {
+export function CvLink({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <a
       href={CV_HREF}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex h-full w-full items-center justify-center rounded-full bg-white font-serif text-black transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97] ${className ?? ""}`}
+      className={`flex h-full w-full items-center justify-center rounded-full bg-white font-sans text-black transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97] ${className ?? ""}`}
       style={style}
     >
       View CV<span className="sr-only"> (opens in a new tab)</span>
@@ -278,7 +282,7 @@ function CvLink({ className, style }: { className?: string; style?: CSSPropertie
 }
 
 /** "Email me": copies the address to the clipboard and says so for a moment. */
-function EmailBubble({ className, style }: { className?: string; style?: CSSProperties }) {
+export function EmailBubble({ className, style }: { className?: string; style?: CSSProperties }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -305,11 +309,67 @@ function EmailBubble({ className, style }: { className?: string; style?: CSSProp
       onClick={copy}
       title={`Copy ${site.email}`}
       aria-label={copied ? "Email address copied" : `Copy email address ${site.email}`}
-      className={`flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-white font-serif text-black transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97] ${className ?? ""}`}
+      className={`flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-white font-sans text-black transition-transform duration-300 hover:scale-[1.04] active:scale-[0.97] ${className ?? ""}`}
       style={style}
     >
       <Swap k={copied ? "copied" : "email"}>{copied ? "Copied!" : "Email me"}</Swap>
     </button>
+  );
+}
+
+// ---------- Layouts ----------
+
+type Group = "photo" | "headline" | "cv";
+/** Where each group is moved to, in design pixels (desktop: where the design file put it). */
+type At = Record<Group, readonly [number, number]>;
+
+const DESKTOP_AT: At = { photo: [0, 0], headline: [0, 0], cv: [0, 0] };
+
+/** Phone canvas, in design pixels: narrower, so every piece comes out larger relative to the screen. */
+const PHONE_W = 680;
+const PHONE_H = 1090;
+/** Moves a group whose bounding box starts at (bx, by) in the design frame to (x, y) on the phone canvas. */
+const moveTo = (x: number, y: number, bx: number, by: number) => [x - bx + VIEW_X, y - by + VIEW_TOP] as const;
+const PHONE_AT: At = {
+  // headline box + "Email me" (box tilts up to y 428), then the photo card under it, then the logos and "View CV"
+  headline: moveTo(28, 10, 86, 428),
+  photo: moveTo(14, 300, 686.5, 153.7),
+  cv: moveTo(70, 880, 420, 650),
+};
+
+/** The hero's pieces; `at` shifts each group, so the same pieces make up both layouts. */
+function Composition({ pose, headline, at }: { pose: Pose; headline: string; at: At }) {
+  // Zero-size anchors: the pieces inside are absolutely positioned, so the wrapper needs no area,
+  // and having none keeps it from sitting over (and swallowing clicks meant for) the groups below.
+  const place = (g: Group): CSSProperties => ({ position: "absolute", left: u(at[g][0]), top: u(at[g][1]), width: 0, height: 0 });
+  return (
+    <>
+      <div className="opening-right" style={place("photo")}>
+        <PhotoCard pose={pose} />
+        <CardFrame />
+      </div>
+
+      <div className="opening-left" style={place("headline")}>
+        <div style={frameBox(89.4903, 563.539, 599, 172, -13.1953)} className="border border-white bg-[#1D1D1D]">
+          <h1 className="hero-fs font-serif leading-[1.22] text-white" style={{ padding: `${u(9)} ${u(20)}`, ...fs(40) }}>
+            <TypeSwap text={headline} />
+          </h1>
+          <Handles />
+        </div>
+      </div>
+
+      <div className="opening-left" style={place("cv")}>
+        <CvBlock />
+      </div>
+
+      <div className="opening-left" style={place("headline")}>
+        <div style={frameBox(86, 486.733, 144, 49, -6.673)}>
+          <EmailBubble className="hero-fs" style={fs(20)} />
+        </div>
+        <span aria-hidden className="absolute rounded-full bg-white" style={frameBox(121.47, 519.58, 23, 23)} />
+        <span aria-hidden className="absolute rounded-full bg-white" style={frameBox(140.37, 541.18, 11, 11)} />
+      </div>
+    </>
   );
 }
 
@@ -347,65 +407,22 @@ export function Hero() {
       <section
         ref={ref}
         aria-label="Introduction"
-        className="relative flex h-[88svh] min-h-[480px] flex-col items-center justify-center bg-[#1D1D1D] pb-14"
+        className="relative flex flex-col items-center justify-center bg-[#1D1D1D] pb-20 pt-10 md:h-[88svh] md:min-h-[480px] md:pb-14 md:pt-0"
       >
         {/* Desktop: the composition from the design file, scaled to fit the hero's height */}
         <div
           className="relative mx-auto hidden w-full @container md:block"
-          style={{ maxWidth: `min(1600px, calc((88svh - 120px) * ${1440 / VIEW_H}))` }}
+          style={{ maxWidth: `min(1600px, calc((88svh - 120px) * ${1440 / VIEW_H}))`, "--u": "calc(100cqw / 1440)" } as CSSProperties}
         >
           <div className="relative w-full" style={{ aspectRatio: `1440 / ${VIEW_H}` }}>
-            <div className="opening-right">
-              <PhotoCard pose={pose} />
-              <CardFrame />
-            </div>
-
-            <div className="opening-left">
-              <div style={frameBox(89.4903, 563.539, 599, 172, -13.1953)} className="border border-white bg-[#1D1D1D]">
-                <h1 className="font-serif leading-[1.22] text-white" style={{ fontSize: u(39.5), padding: `${u(9)} ${u(20)}` }}>
-                  <TypeSwap text={headline} />
-                </h1>
-                <Handles />
-              </div>
-            </div>
-
-            <div className="opening-left">
-              <CvBlock />
-            </div>
-
-            <div className="opening-left">
-              <div style={frameBox(86, 486.733, 144, 49, -6.673)}>
-                <EmailBubble style={{ fontSize: u(21) }} />
-              </div>
-              <span aria-hidden className="absolute rounded-full bg-white" style={frameBox(121.47, 519.58, 23, 23)} />
-              <span aria-hidden className="absolute rounded-full bg-white" style={frameBox(140.37, 541.18, 11, 11)} />
-            </div>
-
+            <Composition pose={pose} headline={headline} at={DESKTOP_AT} />
           </div>
         </div>
 
-        {/* Phones: the words, buttons and logos, stacked */}
-        <div className="w-full px-5 md:hidden">
-          <h1 className="min-h-[3.6em] font-serif text-[26px] leading-[1.2] text-white">
-            <TypeSwap text={headline} />
-          </h1>
-          <div className="mt-6 flex items-center gap-4">
-            <div className="h-10 w-[112px]">
-              <EmailBubble className="text-[17px]" />
-            </div>
-            <div className="h-10 w-[104px]">
-              <CvLink className="text-[17px]" />
-            </div>
-          </div>
-          <div className="mt-5">
-            <ul aria-label="Worked with" className="flex -space-x-2">
-              {CV_LOGOS.map(({ name, src }) => (
-                <li key={name} className="h-9 w-9 overflow-hidden rounded-[12px] border border-[#404040]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized logos */}
-                  <img src={src} alt={name} className="h-full w-full object-cover" />
-                </li>
-              ))}
-            </ul>
+        {/* Phones: the same pieces, stacked on a narrower canvas */}
+        <div className="relative w-full @container md:hidden" style={{ "--u": `calc(100cqw / ${PHONE_W})` } as CSSProperties}>
+          <div className="relative w-full" style={{ aspectRatio: `${PHONE_W} / ${PHONE_H}` }}>
+            <Composition pose={pose} headline={headline} at={PHONE_AT} />
           </div>
         </div>
 
@@ -427,7 +444,7 @@ function ScrollCue() {
         e.preventDefault();
         work.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }}
-      className="group absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 px-3 py-1 text-[12px] tracking-[0.04em] text-white/60 transition-colors duration-300 hover:text-white"
+      className="group absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 px-3 py-1 text-xs tracking-[0.04em] text-white/60 transition-colors duration-300 hover:text-white"
     >
       <span aria-hidden>Scroll</span>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" className="scroll-cue h-4 w-4">

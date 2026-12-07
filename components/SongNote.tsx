@@ -50,7 +50,7 @@ export function SongNote() {
           {["♪", "♫", "♪"].map((n, i) => (
             <span
               key={i}
-              className="absolute text-[18px] text-ink/70"
+              className="absolute text-lg text-ink/70"
               style={{ left: `${i * 12 - 10}px`, animation: `float-note 2.4s ease-out ${i * 0.8}s infinite` }}
             >
               {n}
@@ -64,7 +64,7 @@ export function SongNote() {
         onClick={toggle}
         aria-label={playing ? `Pause ${track.title} by ${track.artist}` : `Play ${track.title} by ${track.artist}`}
         aria-pressed={playing}
-        className={`${hand.className} group absolute left-[14px] top-[190px] flex items-end whitespace-nowrap text-[28px] leading-none text-ink transition-colors hover:text-accent md:left-[34px] md:top-[268px] md:text-[36px]`}
+        className={`${hand.className} group absolute left-[14px] top-[190px] flex items-end whitespace-nowrap text-xl leading-none text-ink transition-colors hover:text-accent md:left-[34px] md:top-[268px] md:text-2xl`}
       >
         <span className="inline-block -rotate-[3deg] transition-transform duration-300 group-hover:-rotate-[6deg] group-hover:scale-105">
           {playing ? "mute me, friend ♪" : "unmute me, friend"}

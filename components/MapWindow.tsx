@@ -13,8 +13,8 @@ function pinHtml(place: Place) {
     <div class="photo-pin group relative flex ${below ? "flex-col-reverse" : "flex-col"} items-center" aria-label="${place.city}">
       <div class="size-[58px] overflow-hidden rounded-[10px] border-[3px] border-white bg-white shadow-[0_6px_16px_rgba(0,0,0,0.25)] transition-transform duration-200 group-hover:scale-110"><img src="${place.photos[0]?.src ?? ""}" alt="" class="h-full w-full object-cover" /></div>
       <div class="${below ? "-mb-[5px]" : "-mt-[5px]"} size-[10px] rotate-45 bg-white shadow-[2px_2px_3px_rgba(0,0,0,0.12)]"></div>
-      <span class="absolute -right-2 ${below ? "top-[6px]" : "-top-2"} flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#0051ff] px-1 text-[11px] font-semibold text-white ring-2 ring-white">${place.photos.length}</span>
-      <span class="${below ? "mb-1" : "mt-1"} whitespace-nowrap rounded-full bg-white/90 px-2 py-[1px] text-[11px] font-medium text-[#1c1c1c] shadow-sm">${place.city}</span>
+      <span class="absolute -right-2 ${below ? "top-[6px]" : "-top-2"} flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#0051ff] px-1 text-xs font-semibold text-white ring-2 ring-white">${place.photos.length}</span>
+      <span class="${below ? "mb-1" : "mt-1"} whitespace-nowrap rounded-full bg-white/90 px-2 py-[1px] text-xs font-medium text-[#1c1c1c] shadow-sm">${place.city}</span>
     </div>`;
 }
 
@@ -102,7 +102,7 @@ function PhotoViewer({ place, index, onIndex, onClose }: { place: Place; index: 
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.src} alt={photo.caption ?? place.city} className="min-h-0 max-w-full flex-1 rounded-[6px] object-contain" onClick={(e) => e.stopPropagation()} />
-      <div className="flex items-center gap-4 text-[13px] text-white/85" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-4 text-sm text-white/85" onClick={(e) => e.stopPropagation()}>
         {photos.length > 1 && (
           <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
             ←
@@ -117,7 +117,7 @@ function PhotoViewer({ place, index, onIndex, onClose }: { place: Place; index: 
           </button>
         )}
       </div>
-      <button type="button" aria-label="Close photo" onClick={onClose} className="absolute right-3 top-3 rounded-full bg-white/10 px-2.5 py-1 text-[13px] text-white hover:bg-white/20">
+      <button type="button" aria-label="Close photo" onClick={onClose} className="absolute right-3 top-3 rounded-full bg-white/10 px-2.5 py-1 text-sm text-white hover:bg-white/20">
         ✕
       </button>
     </motion.div>

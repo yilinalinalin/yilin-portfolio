@@ -156,7 +156,7 @@ function DockTile({
       {/* Label: above the tile on phones, beside it on desktop. */}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-white/10 bg-[#1c1c1c]/90 px-2 py-[3px] text-[12px] text-ink opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 md:bottom-auto md:left-full md:mb-0 md:ml-3 md:translate-x-0"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-white/10 bg-[#1c1c1c]/90 px-2 py-[3px] text-xs text-ink opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 md:bottom-auto md:left-full md:mb-0 md:ml-3 md:translate-x-0"
       >
         {item.label}
       </span>

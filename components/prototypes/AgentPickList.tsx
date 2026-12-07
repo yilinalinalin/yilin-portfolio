@@ -200,15 +200,15 @@ export function AgentPickList() {
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-rule px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.08em] text-subtle">Scout agent · suggestions</p>
-          <p className="mt-1 text-[15px]">
+          <p className="text-xs uppercase tracking-[0.08em] text-subtle">Scout agent · suggestions</p>
+          <p className="mt-1 text-base">
             Picks for <span className="font-medium">{creator.handle}</span>{" "}
             <span className="text-muted">
               · {creator.niche} · {creator.followers}
             </span>
           </p>
         </div>
-        <div role="tablist" aria-label="Creator" className="flex gap-1 rounded-full bg-well p-1 text-[13px]">
+        <div role="tablist" aria-label="Creator" className="flex gap-1 rounded-full bg-well p-1 text-sm">
           {creators.map((c) => (
             <button
               key={c.id}
@@ -234,7 +234,7 @@ export function AgentPickList() {
         {/* Suggestions */}
         <ul className="divide-y divide-rule">
           {visible.length === 0 && (
-            <li className="px-5 py-10 text-center text-[14px] text-muted">
+            <li className="px-5 py-10 text-center text-sm text-muted">
               All picks sent. The agent will scout again tomorrow.
             </li>
           )}
@@ -247,31 +247,31 @@ export function AgentPickList() {
                 <div className="flex gap-3">
                   <div
                     aria-hidden
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-serif text-[20px] text-ink/60"
+                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-serif text-lg text-ink/60"
                     style={{ background: p.swatch }}
                   >
                     {p.name[0]}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p className={`text-[14px] ${st === "rejected" ? "line-through" : ""}`}>{p.name}</p>
-                      <span className={`rounded-full px-2 py-[1px] text-[11px] ${confStyle[p.confidence]}`}>
+                      <p className={`text-sm ${st === "rejected" ? "line-through" : ""}`}>{p.name}</p>
+                      <span className={`rounded-full px-2 py-[1px] text-xs ${confStyle[p.confidence]}`}>
                         {p.confidence} fit
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[12px] text-muted">
+                    <p className="mt-0.5 text-xs text-muted">
                       {p.merchant} · ${p.price.toFixed(2)}
                     </p>
 
                     {p.risk && st !== "rejected" && (
-                      <p className="mt-2 rounded-[3px] bg-[#2a1714] px-2.5 py-1.5 text-[12px] leading-[1.35] text-[#e58a7c]">
+                      <p className="mt-2 rounded-[3px] bg-[#2a1714] px-2.5 py-1.5 text-xs leading-[1.35] text-[#e58a7c]">
                         Needs your review: {p.risk}
                       </p>
                     )}
 
                     {/* Controls */}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <label className="flex items-center gap-1.5 text-[12px] text-muted">
+                      <label className="flex items-center gap-1.5 text-xs text-muted">
                         Commission
                         <span className="flex items-center rounded-full border border-rule">
                           <button
@@ -299,7 +299,7 @@ export function AgentPickList() {
                       <button
                         onClick={() => setOpenWhy(openWhy === p.id ? null : p.id)}
                         aria-expanded={openWhy === p.id}
-                        className="rounded-full border border-rule px-3 py-1 text-[12px] hover:border-ink"
+                        className="rounded-full border border-rule px-3 py-1 text-xs hover:border-ink"
                       >
                         Why this?
                       </button>
@@ -309,21 +309,21 @@ export function AgentPickList() {
                           <>
                             <button
                               onClick={() => setRejecting(rejecting === p.id ? null : p.id)}
-                              className="rounded-full border border-rule px-3 py-1 text-[12px] hover:border-ink"
+                              className="rounded-full border border-rule px-3 py-1 text-xs hover:border-ink"
                             >
                               Reject
                             </button>
                             <button
                               disabled={belowFloor}
                               onClick={() => set(p.id, "approved")}
-                              className="rounded-full bg-ink px-3 py-1 text-[12px] text-canvas disabled:bg-subtle"
+                              className="rounded-full bg-ink px-3 py-1 text-xs text-canvas disabled:bg-subtle"
                             >
                               Approve
                             </button>
                           </>
                         ) : (
                           <>
-                            <span className="py-1 text-[12px] text-muted">
+                            <span className="py-1 text-xs text-muted">
                               {st === "approved" ? "✓ Approved" : "Rejected"}
                             </span>
                             <button
@@ -331,7 +331,7 @@ export function AgentPickList() {
                                 set(p.id, "pending");
                                 if (st === "rejected") setLearned((l) => l.filter((x) => x.product !== p.name));
                               }}
-                              className="py-1 text-[12px] underline underline-offset-2"
+                              className="py-1 text-xs underline underline-offset-2"
                             >
                               Undo
                             </button>
@@ -341,7 +341,7 @@ export function AgentPickList() {
                     </div>
 
                     {belowFloor && st === "pending" && (
-                      <p className="mt-1.5 text-[12px] text-[#e58a7c]">
+                      <p className="mt-1.5 text-xs text-[#e58a7c]">
                         Below the merchant&apos;s floor of {p.minCommission}%. They&apos;d decline this offer.
                       </p>
                     )}
@@ -349,7 +349,7 @@ export function AgentPickList() {
                     {openWhy === p.id && (
                       <ul className="mt-3 space-y-1.5 rounded-[3px] bg-well px-3 py-2.5">
                         {p.reasons.map((r) => (
-                          <li key={r.signal} className="text-[12px] leading-[1.4]">
+                          <li key={r.signal} className="text-xs leading-[1.4]">
                             <span className="text-ink">{r.signal}:</span> <span className="text-muted">{r.evidence}</span>
                           </li>
                         ))}
@@ -358,13 +358,13 @@ export function AgentPickList() {
 
                     {rejecting === p.id && (
                       <div className="mt-3">
-                        <p className="text-[12px] text-muted">What did the agent get wrong?</p>
+                        <p className="text-xs text-muted">What did the agent get wrong?</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {REJECT_REASONS.map((r) => (
                             <button
                               key={r}
                               onClick={() => reject(p, r)}
-                              className="rounded-full border border-rule px-2.5 py-1 text-[12px] hover:border-ink hover:bg-well"
+                              className="rounded-full border border-rule px-2.5 py-1 text-xs hover:border-ink hover:bg-well"
                             >
                               {r}
                             </button>
@@ -382,24 +382,24 @@ export function AgentPickList() {
         {/* Side rail: send gate + what the agent learned */}
         <aside className="flex flex-col gap-5 border-t border-rule bg-canvas/60 px-4 py-4 sm:px-5 lg:border-l lg:border-t-0">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.08em] text-subtle">Ready to send</p>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="text-xs uppercase tracking-[0.08em] text-subtle">Ready to send</p>
+            <p className="mt-1 text-sm text-muted">
               {counts.approved} approved · {counts.pending} waiting on you
             </p>
             {!confirming ? (
               <button
                 disabled={approved.length === 0}
                 onClick={() => setConfirming(true)}
-                className="mt-3 w-full rounded-full bg-accent px-3 py-2 text-[13px] text-white disabled:bg-rule disabled:text-muted"
+                className="mt-3 w-full rounded-full bg-accent px-3 py-2 text-sm text-white disabled:bg-rule disabled:text-muted"
               >
                 Send {approved.length || ""} to {creator.handle}
               </button>
             ) : (
               <div className="mt-3 rounded-[4px] border border-rule bg-[#181818] p-3">
-                <p className="text-[12px] leading-[1.4]">
+                <p className="text-xs leading-[1.4]">
                   Send these offers? {creator.handle} will see them in their inbox.
                 </p>
-                <ul className="mt-2 space-y-1 text-[12px] text-muted">
+                <ul className="mt-2 space-y-1 text-xs text-muted">
                   {approved.map((p) => (
                     <li key={p.id} className="flex justify-between gap-2">
                       <span className="truncate">{p.name}</span>
@@ -408,30 +408,30 @@ export function AgentPickList() {
                   ))}
                 </ul>
                 <div className="mt-3 flex gap-2">
-                  <button onClick={() => setConfirming(false)} className="flex-1 rounded-full border border-rule py-1 text-[12px]">
+                  <button onClick={() => setConfirming(false)} className="flex-1 rounded-full border border-rule py-1 text-xs">
                     Back
                   </button>
-                  <button onClick={send} className="flex-1 rounded-full bg-accent py-1 text-[12px] text-white">
+                  <button onClick={send} className="flex-1 rounded-full bg-accent py-1 text-xs text-white">
                     Confirm send
                   </button>
                 </div>
               </div>
             )}
             {sentHere.length > 0 && (
-              <p className="mt-2 text-[12px] text-muted">✓ {sentHere.length} sent to {creator.handle}</p>
+              <p className="mt-2 text-xs text-muted">✓ {sentHere.length} sent to {creator.handle}</p>
             )}
           </div>
 
           <div>
-            <p className="text-[11px] uppercase tracking-[0.08em] text-subtle">What the agent learned</p>
+            <p className="text-xs uppercase tracking-[0.08em] text-subtle">What the agent learned</p>
             {learned.length === 0 ? (
-              <p className="mt-1 text-[12px] leading-[1.4] text-muted">
+              <p className="mt-1 text-xs leading-[1.4] text-muted">
                 Reject a pick and say why. Your corrections change tomorrow&apos;s suggestions.
               </p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {learned.slice(0, 4).map((l, i) => (
-                  <li key={i} className="text-[12px] leading-[1.35]">
+                  <li key={i} className="text-xs leading-[1.35]">
                     <span className="text-ink">{l.reason}</span>
                     <span className="block text-muted">from “{l.product}”: similar picks ranked lower</span>
                   </li>

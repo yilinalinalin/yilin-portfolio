@@ -29,8 +29,8 @@ export default async function CasePage({ params }: { params: Params }) {
   if (!cs) {
     return (
       <main className="mx-auto max-w-[1200px] px-5 py-40 md:px-[90px]">
-        <p className="text-[11px] uppercase tracking-[0.08em] text-subtle">{summary.meta}</p>
-        <h1 className="mt-3 font-serif text-[32px]">{summary.title}</h1>
+        <p className="text-xs uppercase tracking-[0.08em] text-subtle">{summary.meta}</p>
+        <h1 className="mt-3 font-serif text-2xl">{summary.title}</h1>
         <p className="mt-3 max-w-[560px] text-muted">Case study in progress — check back soon.</p>
         <TransitionLink href="/" className="mt-8 inline-block underline underline-offset-4">
           ← Back to work
@@ -50,15 +50,15 @@ export default async function CasePage({ params }: { params: Params }) {
       <article className="min-w-0">
         <Reveal>
           <MediaFrame media={cs.hero} />
-          <h1 className="mt-[34px] font-serif text-[28px] leading-[1.15] md:text-[36px]">{cs.tagline}</h1>
+          <h1 className="mt-[34px] font-serif text-xl leading-[1.15] md:text-2xl">{cs.tagline}</h1>
         </Reveal>
 
         <Reveal className="mt-8 grid grid-cols-1 gap-6 border-t border-rule pt-6 sm:grid-cols-3">
           {cs.meta.map((m) => (
             <div key={m.label}>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-subtle">{m.label}</p>
+              <p className="text-xs uppercase tracking-[0.08em] text-subtle">{m.label}</p>
               {m.value.map((v) => (
-                <p key={v} className="mt-1.5 text-[14px] leading-[1.4]">
+                <p key={v} className="mt-1.5 text-sm leading-[1.4]">
                   {v}
                 </p>
               ))}

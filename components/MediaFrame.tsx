@@ -11,7 +11,7 @@ export function MediaFrame({ media, className = "" }: { media: Media; className?
         style={style}
         className={`flex w-full items-center justify-center rounded-[8px] bg-well p-6 ${className}`}
       >
-        <span className="rounded-full border border-dashed border-subtle px-3 py-1 text-center text-[12px] text-subtle">
+        <span className="rounded-full border border-dashed border-subtle px-3 py-1 text-center text-xs text-subtle">
           {media.type === "video" ? "▶ " : ""}
           {media.label}
         </span>

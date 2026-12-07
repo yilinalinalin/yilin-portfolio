@@ -1,6 +1,7 @@
 import { projects, recognitions } from "@/content/site";
 import { WorkGrid, type WorkItem } from "@/components/ProjectRow";
-import { Hero } from "@/components/Hero";
+// The previous hero (photo card, CV block, email bubble) is still in components/Hero.tsx: swap <BallHero /> for <Hero /> to bring it back.
+import { BallHero } from "@/components/BallHero";
 import { Opening } from "@/components/Opening";
 import { BlobFooter } from "@/components/BlobFooter";
 
@@ -50,8 +51,8 @@ export default function Home() {
       />
       <Opening />
 
-      {/* Hero (components/Hero.tsx) */}
-      <Hero />
+      {/* Hero: glass balls around the headline (components/BallHero.tsx) */}
+      <BallHero />
 
       {/* Projects: products and awards in one grid, with tags to light up each kind */}
       {/* Full-bleed band in the Capybara.AI cover's colour (#1D1D1D) */}

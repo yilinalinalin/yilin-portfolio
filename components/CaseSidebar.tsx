@@ -160,16 +160,16 @@ export function CaseSidebar({
         {/* Back to the homepage grid, with the usual page transition */}
         <TransitionLink
           href="/"
-          className="group mb-6 inline-flex items-center gap-1.5 text-[14px] text-subtle transition-colors hover:text-ink"
+          className="group mb-6 inline-flex items-center gap-1.5 text-sm text-subtle transition-colors hover:text-ink"
         >
           <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-0.5">
             ←
           </span>
           All projects
         </TransitionLink>
-        <p className="font-serif text-[16px]">{title}</p>
-        <p className="mt-2 text-[14px] leading-[1.35] text-subtle">{blurb}</p>
-        <ul className="mt-[22px] space-y-[10px] text-[14px]">
+        <p className="font-serif text-base">{title}</p>
+        <p className="mt-2 text-sm leading-[1.35] text-subtle">{blurb}</p>
+        <ul className="mt-[22px] space-y-[10px] text-sm">
           {groupItems(items).map((entry) =>
             "children" in entry ? (
               <li key={entry.label}>

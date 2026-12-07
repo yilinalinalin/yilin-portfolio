@@ -86,12 +86,12 @@ function ProfileCard({ profile }: { profile: Profile }) {
         </div>
 
         <div className="mt-3 flex items-center gap-1.5">
-          <h2 className="text-[22px] font-bold leading-tight text-ink">Yilin Wang</h2>
+          <h2 className="text-xl font-bold leading-tight text-ink">Yilin Wang</h2>
           <Verified profile={profile} />
         </div>
-        {p.handle && <p className="text-[15px] text-[#8b98a5]">{p.handle}</p>}
-        <p className="mt-2 text-[15px] leading-[1.4] text-ink">{p.headline}</p>
-        <p className="mt-2 text-[13px] text-[#8b98a5]">{p.meta.join("  ·  ")}</p>
+        {p.handle && <p className="text-base text-[#8b98a5]">{p.handle}</p>}
+        <p className="mt-2 text-base leading-[1.4] text-ink">{p.headline}</p>
+        <p className="mt-2 text-sm text-[#8b98a5]">{p.meta.join("  ·  ")}</p>
 
         <a
           href={p.url}
@@ -101,7 +101,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
             if (e.metaKey || e.ctrlKey || e.shiftKey) return;
             if (openPopup(p.url)) e.preventDefault(); // blocked? fall back to a normal new tab
           }}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           style={{ background: p.button }}
         >
           {profile === "linkedin" ? "View on LinkedIn" : "View on X"} ↗
@@ -109,8 +109,8 @@ function ProfileCard({ profile }: { profile: Profile }) {
 
         {p.about && (
           <section className="mt-6 border-t border-white/10 pt-5">
-            <h3 className="text-[17px] font-semibold text-ink">About</h3>
-            <div className="mt-2 space-y-2.5 text-[14px] leading-[1.5] text-ink/85">
+            <h3 className="text-lg font-semibold text-ink">About</h3>
+            <div className="mt-2 space-y-2.5 text-sm leading-[1.5] text-ink/85">
               {p.about.map((t) => (
                 <p key={t}>{t}</p>
               ))}
@@ -120,8 +120,8 @@ function ProfileCard({ profile }: { profile: Profile }) {
 
         {p.skills && (
           <section className="mt-5 rounded-[10px] border border-white/10 p-4">
-            <h3 className="text-[14px] font-semibold text-ink">Top skills</h3>
-            <p className="mt-1 text-[13px] leading-[1.5] text-ink/80">{p.skills.join(" · ")}</p>
+            <h3 className="text-sm font-semibold text-ink">Top skills</h3>
+            <p className="mt-1 text-sm leading-[1.5] text-ink/80">{p.skills.join(" · ")}</p>
           </section>
         )}
       </div>
@@ -138,7 +138,7 @@ export function ProfileWindow({ profile, onClose }: { profile: Profile | null; o
       onClose={onClose}
       footer={
         profile && (
-          <p className="truncate text-center text-[12px] text-subtle">{profiles[profile].url.replace("https://", "")}</p>
+          <p className="truncate text-center text-xs text-subtle">{profiles[profile].url.replace("https://", "")}</p>
         )
       }
     >

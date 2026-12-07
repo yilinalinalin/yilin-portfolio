@@ -7,7 +7,7 @@ export function Footer() {
   return (
     <footer className="bg-[#1D1D1D]">
       <div className="mx-auto max-w-[1200px] px-5 md:px-[30px]">
-        <div className="footer-rule flex items-center justify-between gap-4 border-t border-rule py-8 text-[14px]">
+        <div className="footer-rule flex items-center justify-between gap-4 border-t border-rule py-8 text-sm">
           <p className="text-muted">
             © {new Date().getFullYear()} {site.name}
           </p>
