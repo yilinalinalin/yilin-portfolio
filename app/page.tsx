@@ -1,7 +1,7 @@
 import { projects, recognitions } from "@/content/site";
 import { WorkGrid, type WorkItem } from "@/components/ProjectRow";
-// The previous hero (photo card, CV block, email bubble) is still in components/Hero.tsx: swap <BallHero /> for <Hero /> to bring it back.
-import { BallHero } from "@/components/BallHero";
+// The glass-ball hero is kept in components/BallHero.tsx: swap <Hero /> for <BallHero /> to bring it back.
+import { Hero } from "@/components/Hero";
 import { Opening } from "@/components/Opening";
 import { BlobFooter } from "@/components/BlobFooter";
 
@@ -51,13 +51,13 @@ export default function Home() {
       />
       <Opening />
 
-      {/* Hero: glass balls around the headline (components/BallHero.tsx) */}
-      <BallHero />
+      {/* Hero (components/Hero.tsx) */}
+      <Hero />
 
       {/* Projects: products and awards in one grid, with tags to light up each kind */}
-      {/* Full-bleed band in the Capybara.AI cover's colour (#1D1D1D) */}
-      <div id="work" className="scroll-mt-0 bg-[#1D1D1D]">
-        <section className="mx-auto max-w-[1200px] px-5 pb-8 pt-16 md:px-[30px]">
+      {/* Full-bleed band on the page black */}
+      <div id="work" className="scroll-mt-0 bg-black">
+        <section className="mx-auto max-w-[1600px] px-5 pb-8 pt-16 md:px-10">
           <h2 className="sr-only">Selected Projects</h2>
           <WorkGrid items={work} />
         </section>

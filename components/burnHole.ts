@@ -6,7 +6,7 @@
  * screen; `time` (seconds) keeps the outline wobbling. Play t backwards to close the hole in.
  */
 
-export const BURN_BG = "#070707";
+export const BURN_BG = "#000000";
 
 export function createBurnHole(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;

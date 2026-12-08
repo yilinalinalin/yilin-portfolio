@@ -5,7 +5,7 @@ const linkedin = site.links.find((l) => l.label === "LinkedIn")!;
 /** Site footer on every page: name on the left, LinkedIn on the right. */
 export function Footer() {
   return (
-    <footer className="bg-[#1D1D1D]">
+    <footer className="bg-black">
       <div className="mx-auto max-w-[1200px] px-5 md:px-[30px]">
         <div className="footer-rule flex items-center justify-between gap-4 border-t border-rule py-8 text-sm">
           <p className="text-muted">

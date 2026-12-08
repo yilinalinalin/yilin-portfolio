@@ -83,7 +83,7 @@ export function BlobFooter() {
   );
 
   return (
-    <div data-blob-band className="relative h-[260px] bg-[#1D1D1D]">
+    <div data-blob-band className="relative h-[260px] bg-black">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[380px]">
         <Blobs centerY={0} radiusPx={RADIUS} onHoverChange={(over) => over && type()} />
       </div>

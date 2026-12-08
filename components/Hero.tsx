@@ -122,7 +122,7 @@ const photoMove: Transition = { type: "spring", stiffness: 70, damping: 16, mass
 
 function PhotoCard({ pose }: { pose: Pose }) {
   return (
-    <div style={frameBox(CARD.x, CARD.y, CARD.w, CARD.h, CARD.deg)} className="overflow-hidden bg-[#1D1D1D]">
+    <div style={frameBox(CARD.x, CARD.y, CARD.w, CARD.h, CARD.deg)} className="overflow-hidden bg-black">
       {PHOTOS.map((p) => {
         const s = p[pose];
         return (
@@ -233,7 +233,7 @@ function CvBlock() {
   const uid = useId().replace(/:/g, "");
   return (
     <div style={frameBox(CV_AT[0], CV_AT[1], 540, 197)}>
-      <div style={cvBox(4.83838, 4.15948, 402.724, 188.711)} className="border border-white bg-[#1D1D1D]">
+      <div style={cvBox(4.83838, 4.15948, 402.724, 188.711)} className="border border-white bg-black">
         <Handles />
       </div>
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 540 197">
@@ -350,7 +350,7 @@ function Composition({ pose, headline, at }: { pose: Pose; headline: string; at:
       </div>
 
       <div className="opening-left" style={place("headline")}>
-        <div style={frameBox(89.4903, 563.539, 599, 172, -13.1953)} className="border border-white bg-[#1D1D1D]">
+        <div style={frameBox(89.4903, 563.539, 599, 172, -13.1953)} className="border border-white bg-black">
           <h1 className="hero-fs font-serif leading-[1.22] text-white" style={{ padding: `${u(9)} ${u(20)}`, ...fs(40) }}>
             <TypeSwap text={headline} />
           </h1>
@@ -407,7 +407,7 @@ export function Hero() {
       <section
         ref={ref}
         aria-label="Introduction"
-        className="relative flex flex-col items-center justify-center bg-[#1D1D1D] pb-20 pt-10 md:h-[88svh] md:min-h-[480px] md:pb-14 md:pt-0"
+        className="relative flex flex-col items-center justify-center bg-black pb-20 pt-10 md:h-[88svh] md:min-h-[480px] md:pb-14 md:pt-0"
       >
         {/* Desktop: the composition from the design file, scaled to fit the hero's height */}
         <div

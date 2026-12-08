@@ -197,52 +197,44 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
   const inView = useInView(ref, { amount: 0.6 });
   const autoPlay = useNoHover() && !!item.hoverCover && inView;
   const tags = item.meta.split("/").join(" · ");
-  // Animated covers carry their text in the top-left corner instead of below (from md up; phones
-  // keep it under the cover, where there's room): a small label over a large serif statement,
-  // then the tags. Sizes are in cqw so the proportions hold at any width.
-  const textInCover = !!item.hoverCover;
-  // Side layout: a narrower column (~30% of the card) and slightly smaller statement, like the reference.
-  const side = item.coverLayout === "side" || item.coverLayout === "side-right";
-  const overlay = textInCover ? (
-    <div className={side ? "max-w-[31cqw]" : "max-w-[47cqw]"}>
-      <h3 className={`${side ? "fs-even [--fluid-fs:max(12px,1.1cqw)]" : "fs-even [--fluid-fs:max(12px,1.3cqw)]"} font-semibold leading-[1.3] tracking-[-0.01em] text-ink`}>
-        {item.title}
-        {item.inProgress && <span className="ml-2 font-normal text-subtle">In progress</span>}
-      </h3>
-      {item.description && (
-        <p className={`mt-[0.9cqw] font-serif ${side ? "fs-even [--fluid-fs:max(16px,2.2cqw)]" : "fs-even [--fluid-fs:max(18px,2.4cqw)]"} leading-[1.05] tracking-[-0.015em] text-ink`}>{item.description}</p>
-      )}
-      <p className="mt-[1.6cqw] inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-sans fs-even [--fluid-fs:max(10px,0.85cqw)] uppercase tracking-[0.06em] text-muted">{tags}</p>
-    </div>
-  ) : undefined;
+  // Every card: the words in a narrow column at the bottom left, the cover filling the rest on the right
+  // (from md up). Phones stack them: cover first, words under it.
   const body = (
-    <motion.div ref={ref} initial="rest" whileHover="hover" animate={autoPlay ? "hover" : "rest"} className="group">
-      <Cover
-        overlay={overlay}
-        layout={item.coverLayout}
-        cursorLabel={item.href?.startsWith("/") ? "View case" : item.inProgress ? "In progress" : undefined}
-        src={item.cover}
-        hoverCover={item.hoverCover}
-        poster={item.poster}
-        background={item.coverBackground}
-        placeholder={item.placeholder}
-        alt={`${item.title} cover`}
-        aspect="16 / 10"
-      />
-      <div className={textInCover ? "md:hidden" : undefined}>
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="font-serif text-xl leading-[1.3] text-ink">
+    <motion.div
+      ref={ref}
+      initial="rest"
+      whileHover="hover"
+      animate={autoPlay ? "hover" : "rest"}
+      className="group grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] md:items-end md:gap-8"
+    >
+      <div className="md:order-last">
+        <Cover
+          cursorLabel={item.href?.startsWith("/") ? "View case" : item.inProgress ? "In progress" : undefined}
+          src={item.cover}
+          hoverCover={item.hoverCover}
+          poster={item.poster}
+          background={item.coverBackground}
+          placeholder={item.placeholder}
+          alt={`${item.title} cover`}
+          aspect="7 / 5"
+        />
+      </div>
+      <div className="md:pb-1">
+        <h3 className="text-sm font-semibold leading-[1.3] tracking-[-0.01em] text-ink md:text-base">
           {item.title}
-          {item.inProgress && <span className="ml-2 align-middle font-sans text-xs text-subtle">In progress</span>}
+          {item.inProgress && <span className="ml-2 font-normal text-subtle">In progress</span>}
           {item.href?.startsWith("http") && (
-            <span aria-hidden className="ml-1.5 inline-block font-sans text-sm text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+            <span aria-hidden className="ml-1.5 inline-block font-normal text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
               ↗
             </span>
           )}
         </h3>
-        <p className="shrink-0 font-sans text-xs uppercase tracking-[0.06em] text-subtle">{tags}</p>
-      </div>
-      {item.description && <p className="mt-1.5 max-w-[620px] text-base leading-[1.45] text-muted">{item.description}</p>}
+        {item.description && (
+          <p className="mt-2 font-serif text-xl leading-[1.12] tracking-[-0.015em] text-ink md:text-[clamp(20px,2vw,32px)]">
+            {item.description}
+          </p>
+        )}
+        <p className="mt-4 inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-sans text-xs uppercase tracking-[0.06em] text-muted">{tags}</p>
       </div>
     </motion.div>
   );
