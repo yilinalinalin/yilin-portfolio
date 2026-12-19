@@ -5,7 +5,7 @@ import type { Compare, Media } from "@/content/types";
 import { CompareCard } from "./CompareCard";
 import { MediaFrame } from "./MediaFrame";
 
-const body = "text-sm leading-[1.4] text-muted";
+const body = "reading text-muted";
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type Slide = {
@@ -44,7 +44,7 @@ export function Carousel({
           aria-label={`Next slide (${index + 1} of ${count})`}
           className="block w-full cursor-pointer rounded-[3px] bg-well px-7 py-9 text-left md:px-12 md:py-12"
         >
-          <p className="text-xs uppercase tracking-[0.08em] text-subtle">
+          <p className="eyebrow text-muted">
             {label} {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </p>
           <div className="mt-5 grid">
@@ -52,7 +52,7 @@ export function Carousel({
               <motion.p
                 key={i}
                 aria-hidden={i !== index}
-                className="font-serif text-xl leading-[1.3] text-ink [grid-area:1/1]"
+                className="section-title text-ink [grid-area:1/1]"
                 initial={false}
                 animate={i === index ? { opacity: 1, x: 0 } : { opacity: 0, x: reduce ? 0 : i < index ? -24 : 24 }}
                 transition={{ duration: 0.45, ease }}
@@ -74,7 +74,7 @@ export function Carousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
-      className={`grid grid-cols-1 gap-4 md:gap-[30px] ${compact ? "md:grid-cols-[minmax(0,420px)_1fr]" : "md:grid-cols-[minmax(0,580px)_1fr]"}`}
+      className={`grid grid-cols-1 gap-4 lg:gap-[30px] ${compact ? "lg:grid-cols-[minmax(0,420px)_1fr]" : "lg:grid-cols-[minmax(0,1.9fr)_minmax(230px,1fr)]"}`}
     >
       {/* Clicking the image also advances, so the whole visual reads as clickable. */}
       <button
@@ -104,7 +104,7 @@ export function Carousel({
         </AnimatePresence>
       </button>
 
-      <div className="flex flex-col justify-end md:pb-14">
+      <div className="flex flex-col justify-end lg:pb-14">
         {/* Every caption sits in the same grid cell, so the column keeps the longest one's height. */}
         <div className="grid items-end" aria-live="polite">
           {items.map((s, i) => (
@@ -116,19 +116,19 @@ export function Carousel({
               animate={{ opacity: i === index ? 1 : 0 }}
               transition={{ duration: 0.25 }}
             >
-              {s.title && <p className="mb-2 text-xs uppercase tracking-[0.08em] text-subtle">{s.title}</p>}
+              {s.title && <p className="mb-2 eyebrow text-muted">{s.title}</p>}
               {/* Titled slides (e.g. the TAP pools) read in ink; untitled ones keep the muted caption. */}
-              <p className={s.title ? "text-sm leading-[1.4] text-ink" : body}>{s.body}</p>
+              <p className={s.title ? "reading text-ink" : body}>{s.body}</p>
               {s.note && (
                 <div className="mt-4 border-t border-rule pt-4">
-                  <p className="text-xs uppercase tracking-[0.08em] text-subtle">{s.note.label}</p>
-                  <p className="mt-1.5 text-sm leading-[1.4] text-ink">{s.note.body}</p>
+                  <p className="eyebrow text-muted">{s.note.label}</p>
+                  <p className="mt-1.5 reading text-ink">{s.note.body}</p>
                 </div>
               )}
               {s.opportunity && (
                 <div className="mt-4 border-t border-rule pt-4">
-                  <p className="text-xs uppercase tracking-[0.08em] text-accent">Design Opportunity</p>
-                  <p className="mt-1.5 text-sm leading-[1.4] text-ink">{s.opportunity}</p>
+                  <p className="eyebrow text-accent">Design Opportunity</p>
+                  <p className="mt-1.5 reading text-ink">{s.opportunity}</p>
                 </div>
               )}
             </motion.div>

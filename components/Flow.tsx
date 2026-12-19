@@ -19,7 +19,7 @@ export type FlowData = {
   variant?: "filled" | "outline";
 };
 
-const eyebrow = "text-xs uppercase tracking-[0.08em] text-subtle";
+const eyebrow = "eyebrow text-muted";
 
 const iconPaths: Record<FlowIcon, ReactNode> = {
   // A storefront.
@@ -63,7 +63,7 @@ function StepIcon({ icon }: { icon: FlowIcon }) {
 function Step({ st, outline }: { st: FlowStep; outline?: boolean }) {
   return (
     <div
-      className={`min-w-[100px] flex-1 rounded-[3px] px-3 py-3 md:px-4 ${
+      className={`min-w-[128px] flex-1 rounded-[3px] px-3 py-3 @min-[680px]:px-4 ${
         st.redundant
           ? "border border-dashed border-[#7a3a32] bg-[#2a1714]"
           : outline
@@ -76,16 +76,16 @@ function Step({ st, outline }: { st: FlowStep; outline?: boolean }) {
         {st.label}
       </p>
       {st.detail && <p className="mt-1 text-xs leading-[1.35] text-muted">{st.detail}</p>}
-      {st.time && <p className="mt-2 text-xs uppercase tracking-[0.06em] text-subtle">{st.time}</p>}
+      {st.time && <p className="mt-2 eyebrow text-muted">{st.time}</p>}
     </div>
   );
 }
 
 function Arrow() {
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center text-subtle md:px-1">
-      <span className="md:hidden">↓</span>
-      <span className="hidden md:inline">→</span>
+    <span aria-hidden className="flex shrink-0 items-center justify-center text-subtle @min-[680px]:px-1">
+      <span className="@min-[680px]:hidden">↓</span>
+      <span className="hidden @min-[680px]:inline">→</span>
     </span>
   );
 }
@@ -100,9 +100,9 @@ export function Flow({ title, steps, total, variant }: FlowData) {
     else runs.push({ group: st.group, steps: [st] });
   }
   return (
-    <div>
+    <div className="@container">
       {title && <p className={`${eyebrow} mb-3`}>{title}</p>}
-      <div className="flex flex-col gap-2 md:flex-row md:items-stretch md:overflow-x-auto md:pb-1">
+      <div className="flex flex-col gap-2 @min-[680px]:flex-row @min-[680px]:items-stretch @min-[680px]:overflow-x-auto @min-[680px]:pb-1">
         {runs.map((run, r) => (
           <div key={r} className="contents">
             {r > 0 && <Arrow />}
@@ -112,7 +112,7 @@ export function Flow({ title, steps, total, variant }: FlowData) {
                 style={{ flex: run.steps.length } as CSSProperties}
               >
                 <p className={`${eyebrow} px-2 pb-2 pt-1`}>{run.group}</p>
-                <div className="flex flex-1 flex-col gap-2 md:flex-row">
+                <div className="flex flex-1 flex-col gap-2 @min-[680px]:flex-row">
                   {run.steps.map((st, i) => (
                     <div key={i} className="contents">
                       {i > 0 && <Arrow />}
@@ -127,7 +127,7 @@ export function Flow({ title, steps, total, variant }: FlowData) {
           </div>
         ))}
       </div>
-      {total && <p className="mt-3 text-sm leading-[1.4] text-muted">{total}</p>}
+      {total && <p className="mt-3 reading text-muted">{total}</p>}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function FlowToggle({ views }: { views: FlowView[] }) {
           </button>
         ))}
       </div>
-      {view.caption && <p className="mt-4 text-sm leading-[1.4] text-muted">{view.caption}</p>}
+      {view.caption && <p className="mt-4 reading text-muted">{view.caption}</p>}
       <div key={active} className="mt-5 space-y-8 motion-safe:animate-[fadeIn_300ms_ease-out]">
         {view.flows.map((f, i) => (
           <Flow key={i} {...f} />

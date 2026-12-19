@@ -44,6 +44,11 @@ export function SmoothScroll() {
     const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
     const step = (now: number) => {
+      if (document.documentElement.hasAttribute("data-passage-locked")) {
+        current = target = window.scrollY;
+        frame = 0;
+        return;
+      }
       // Frame-rate independent easing: the same feel on 60 Hz and 120 Hz screens.
       const dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
       last = now;
@@ -56,6 +61,10 @@ export function SmoothScroll() {
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.defaultPrevented) return;
+      if (document.documentElement.hasAttribute("data-passage-locked")) {
+        e.preventDefault();
+        return;
+      }
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (handledInside(e.target, e.deltaY)) return;
       e.preventDefault();

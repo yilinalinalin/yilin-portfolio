@@ -1,0 +1,238 @@
+.home {
+  --pad: clamp(20px, 2.3vw, 60px);
+  --hero-h: clamp(520px, 100svh, 1200px);
+  --tile-r: clamp(18px, 2.1vw, 40px);
+  --work-top: clamp(86px, (100svh - 35.5vw) * 0.4, 19svh);
+  font-family: var(--font-sans);
+  color: #f0efeb;
+  background: var(--color-canvas);
+}
+.track {
+  position: relative;
+}
+.work {
+  position: relative;
+  padding: var(--work-top) var(--pad) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    height: calc(var(--hero-h) + clamp(600px, 125svh, 1550px));
+  }
+  .track .shell {
+    position: sticky;
+    top: 0;
+  }
+  .work {
+    margin-top: calc(-1 * var(--hero-h));
+  }
+}
+.shell[data-travelling] {
+  pointer-events: none;
+}
+.shell[data-travelling] .foot a {
+  pointer-events: none;
+}
+.shell[data-docked] {
+  visibility: hidden;
+}
+.shell .intro,
+.shell .foot {
+  opacity: var(--intro, 1);
+}
+/* The beam briefly lights the background behind the letters. Let that light
+   fall away as the lens grows, returning to the same black as the work grid. */
+:global(html[data-opening="reveal"]) .shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 92% 82% at 52% 18%, #202023, #141416 64%, #0f0f11);
+  animation: dimBackdrop 2950ms 1560ms ease-in-out both;
+}
+@keyframes dimBackdrop {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+:global(html[data-opening="loading"]) .shell :is(.intro, .foot, .stage canvas:last-child) {
+  opacity: 0;
+}
+:global(html[data-opening="reveal"]) .shell .intro,
+:global(html[data-opening="reveal"]) .shell .foot {
+  animation: showHeroCopy 680ms 1530ms cubic-bezier(.44,0,.28,1) both;
+}
+:global(html[data-opening="reveal"]) .shell .foot {
+  animation-delay: 1620ms;
+}
+:global(html[data-opening="reveal"]) .stage canvas:last-child {
+  animation: showHeroCopy 420ms 1190ms ease-in both;
+}
+@keyframes showHeroCopy {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.stage canvas:first-child {
+  opacity: var(--type, 1);
+}
+.work [data-lead-slot],
+.work :global([data-cover]) {
+  border-radius: var(--tile-r);
+}
+.work :global([data-cover]) {
+  background: radial-gradient(ellipse at 37% 22%, #29292e, #19191d 83%);
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+}
+.work :global([data-cover] [role=img]) {
+  background-color: transparent;
+}
+.work :global(.cover-rim) {
+  opacity: 0.46;
+}
+.work :global(.rim-host:hover .cover-rim) {
+  opacity: 1;
+}
+.work :global(.cover-rim)::before {
+  padding: 1px;
+}
+.work[data-travelling=""] {
+  pointer-events: none;
+}
+.work[data-travelling] [data-details] {
+  opacity: var(--details);
+}
+.work[data-travelling] [data-details="head"] {
+  translate: 0 var(--head-y);
+}
+.work[data-travelling] [data-details="tail"] {
+  translate: 0 var(--tail-y);
+}
+.work[data-travelling] [data-lead-art] {
+  position: relative;
+  z-index: 2;
+  transform-origin: center;
+  will-change: transform, clip-path;
+}
+.work[data-travelling] [data-lead-art]::after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  inset: var(--bevel-y) var(--bevel-x);
+  border-radius: var(--bevel-r);
+  opacity: var(--rim-light);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 11% 7% at 9% 5%, #ffffff1f, transparent),
+    linear-gradient(67deg, transparent 25%, #ebeeff08 34%, transparent 38%);
+  box-shadow:
+    inset 0 0 0 1px #f9f6ff8a,
+    inset 1px 1px 4px #f6f6ff55,
+    inset -1px -1px 5px #a3cdff33,
+    inset 0 0 22px #d7dfff0d;
+}
+@media (max-width: 767px) {
+  .home {
+    --work-top: clamp(84px, 12svh, 120px);
+    --tile-r: clamp(17px, 4.5vw, 25px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foot svg {
+    transition: none;
+  }
+}
+.shell {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 520px;
+  height: var(--hero-h);
+  max-height: 1200px;
+  background: var(--color-canvas);
+  color: #f0efeb;
+  font-family: inherit;
+}
+.intro {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: clamp(80px, 11svh, 120px);
+  max-width: min(88vw, 20.1em);
+  font-family: var(--font-display);
+  font-size: clamp(18px, min(1.6vw, 3.1vh), 34px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.033em;
+  color: #aaa9ae;
+  margin: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 8px #141416;
+}
+.intro strong {
+  font-weight: 500;
+  color: #faf9f6;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(18px, 3.2svh, 36px);
+  z-index: 3;
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.foot a {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  pointer-events: auto;
+}
+.foot svg {
+  transition: transform 0.3s;
+}
+.foot a:hover svg {
+  transform: translateY(4px);
+}
+.stage,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+.stage {
+  touch-action: pan-y pinch-zoom;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 44' width='38' height='44'%3E%3Cpath d='M4 3L33 25L18 26L12 39Z' stroke='%23000000' stroke-width='5' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M4 3L33 25L18 26L12 39Z' fill='%23121214' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      4 3,
+    auto;
+}
+.stage:focus-visible {
+  outline: 1px solid #aaa;
+  outline-offset: -5px;
+}
+.shell:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.095;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect filter='url(%23g)' width='100%25' height='100%25' opacity='.65'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, transparent 0 2px, #000 2px 3px);
+}
+
+@media (max-width: 740px) {
+  .intro {
+    font-size: clamp(17px, 4.5vw, 22px);
+  }
+  .foot {
+    font-size: 11px;
+  }
+}

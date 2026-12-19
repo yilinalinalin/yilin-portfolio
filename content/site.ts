@@ -13,8 +13,8 @@ export const site = {
   ],
 };
 
-/** Animated homepage covers that play on hover (components/CapyHoverCover.tsx, components/TapHoverCover.tsx, components/LiveHoverCover.tsx, components/AlertsHoverCover.tsx). */
-export type HoverCover = "capybara" | "tap" | "live" | "alerts";
+/** Animated homepage covers that play on hover (components/CapyHoverCover.tsx, components/TapHoverCover.tsx, components/LiveHoverCover.tsx, components/AlertsHoverCover.tsx, components/ResponsiveHoverCover.tsx). */
+export type HoverCover = "capybara" | "tap" | "live" | "alerts" | "responsive";
 
 export type ProjectSummary = {
   slug: string;
@@ -35,21 +35,34 @@ export type ProjectSummary = {
   poster?: string;
   /** Set false to hide "Read more" (e.g. work in progress). */
   hasCaseStudy: boolean;
+  /** Homepage: a full-width card (text left, cover right) instead of a half-width card (cover on top, text under). */
+  wide?: boolean;
+  /** Homepage: the tall card on the left of a group, beside the next two projects stacked on the right. */
+  feature?: boolean;
+  /** With hasCaseStudy false: the label next to the title and on the hover cursor. Default "In progress". */
+  progressLabel?: string;
+  /** Homepage section the project sits in (see projectGroups). */
+  group?: ProjectGroupId;
+  /** Homepage cover shape, as a CSS aspect ratio (e.g. "1 / 1"). Default "7 / 5". */
+  coverAspect?: string;
+  /** Homepage only: enlarges the animated cover's artwork inside its tile (e.g. 1.3 = 30% larger). */
+  coverZoom?: number;
   /** Keep off the homepage product list and the next-project rotation (e.g. a page shown as an award card). */
   unlisted?: boolean;
 };
 
+export type ProjectGroupId = "zero-to-one" | "initiative";
+
+/** Homepage sections, in order. Each project's `group` puts it in one; projects keep their order below.
+ *  Each section is laid out by components/WorkShowcase.tsx. */
+export const projectGroups: { id: ProjectGroupId; title: string }[] = [
+  { id: "zero-to-one", title: "I lead the design from 0 to 1." },
+  { id: "initiative", title: "I identify problems and initiate projects proactively." },
+];
+
 export const projects: ProjectSummary[] = [
-  // Homepage order: the first project gets the top-left spot.
-  {
-    slug: "tap-product-selection-pool",
-    title: "TAP Product Selection Pool",
-    meta: "TikTok/2024",
-    description: "Two product pools designed to shorten TikTok Shop affiliate agencies' workflow by 40%.",
-    covers: ["/images/covers/tap-pools.jpg", "/images/tap-2.png"],
-    hoverCover: "tap",
-    hasCaseStudy: true,
-  },
+  // Homepage order: a `wide` card takes a full row; a `feature` card sits tall on the left with the
+  // next two projects stacked beside it.
   {
     slug: "capybara-ai",
     title: "Capybara.AI",
@@ -58,6 +71,21 @@ export const projects: ProjectSummary[] = [
       "A mobile AI-powered stock news app that reached 10K DAU post-launch.",
     covers: ["/videos/capybara-cover.mp4", "/images/capybara-2.png"],
     hoverCover: "capybara",
+    wide: true,
+    group: "zero-to-one",
+    hasCaseStudy: true,
+  },
+  {
+    slug: "tap-product-selection-pool",
+    title: "TAP Product Selection Pool",
+    meta: "TikTok/2024",
+    description: "Two product pools designed to shorten TikTok Shop affiliate agencies' workflow by 40%.",
+    covers: ["/images/covers/tap-pools.jpg", "/images/tap-2.png"],
+    hoverCover: "tap",
+    wide: true,
+    // Fits the whole artwork (pool table, products) inside the wide 1.79 cover it shares with Capybara.AI.
+    coverZoom: 0.88,
+    group: "zero-to-one",
     hasCaseStudy: true,
   },
   {
@@ -70,6 +98,10 @@ export const projects: ProjectSummary[] = [
     poster: "/images/covers/live-diagnosis-poster.jpg",
     hoverCover: "live",
     coverLayout: "side",
+    group: "zero-to-one",
+    wide: true,
+    // Fits the whole artwork inside the wide 1.79 cover the large cards share.
+    coverZoom: 0.78,
     hasCaseStudy: true,
   },
   {
@@ -80,6 +112,21 @@ export const projects: ProjectSummary[] = [
     covers: ["/videos/alerts-center-cover.mp4", null],
     hoverCover: "alerts",
     coverLayout: "side-right",
+    group: "initiative",
+    // Fits the whole phone inside the wide homepage cover.
+    coverZoom: 0.78,
+    hasCaseStudy: false,
+  },
+  {
+    // Add the case study, then set hasCaseStudy: true.
+    slug: "tiktok-responsive-design",
+    title: "TikTok Live Stream Desktop Responsive Revamp 🚧",
+    meta: "TikTok/2024",
+    description: "New responsive design principles that kept 100% of key modules visible on small screens.",
+    covers: [null, null],
+    hoverCover: "responsive",
+    progressLabel: "Under construction",
+    group: "initiative",
     hasCaseStudy: false,
   },
   {
@@ -96,6 +143,8 @@ export const projects: ProjectSummary[] = [
 export type Recognition = {
   /** Card title: the project that was recognized. */
   title: string;
+  /** Short line under the title in the "::" menu, e.g. "Red Dot winner". */
+  honor: string;
   /** The award or event, e.g. "Red Dot Design Award". */
   award: string;
   /** Small tag on the card, e.g. "Red Dot · 2024". */
@@ -113,6 +162,7 @@ export type Recognition = {
 export const recognitions: Recognition[] = [
   {
     title: "Globbbe",
+    honor: "Red Dot winner",
     award: "Red Dot Design Award",
     meta: "Red Dot/2024",
     description: "Red Dot winner, Brands & Communication Design. A gamified edutainment app that helps children explore the world.",
@@ -121,6 +171,7 @@ export const recognitions: Recognition[] = [
   },
   {
     title: "The Game of Equality",
+    honor: "A' Design Award, Silver",
     award: "A' Design Award",
     meta: "A' Design/2024",
     description: "A' Design Award, Silver.",
@@ -129,6 +180,7 @@ export const recognitions: Recognition[] = [
   },
   {
     title: "DataSense",
+    honor: "3rd Prize, PitchBook × NYU Hackathon",
     award: "PitchBook Data × NYU Product Hackathon",
     meta: "Hackathon/2024",
     description: "3rd Prize at the PitchBook Data × NYU Product Hackathon: faster bulk data entry and entity matching, pitched in 24 hours.",

@@ -8,11 +8,12 @@ import { CapyHoverCover } from "./CapyHoverCover";
 import { TapHoverCover } from "./TapHoverCover";
 import { LiveHoverCover } from "./LiveHoverCover";
 import { AlertsHoverCover } from "./AlertsHoverCover";
+import { ResponsiveHoverCover } from "./ResponsiveHoverCover";
 import type { HoverCover } from "@/content/site";
 
 const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
 
-function Cover({
+export function Cover({
   src,
   alt,
   aspect,
@@ -23,7 +24,16 @@ function Cover({
   overlay,
   cursorLabel,
   layout,
+  zoom,
+  fillHeight,
+  rim,
 }: {
+  /** A soft liquid-glass rim around the cover (globals.css, .cover-rim). */
+  rim?: boolean;
+  /** From md up: drop the aspect ratio and fill the parent's height (the tall feature card). */
+  fillHeight?: boolean;
+  /** Enlarges the animated cover's artwork inside the tile (e.g. 1.3 = 30% larger); the tile crops the overflow. */
+  zoom?: number;
   /** "side" (md up): a 2:1 card with the text in a left column and the animated cover on the right;
    *  "side-right" mirrors it. */
   layout?: "side" | "side-right";
@@ -71,19 +81,21 @@ function Cover({
     : {};
   return (
     // The cursor pill sits outside the clipped cover, so it can hang past the card's edge instead of being cut off.
-    <div {...cursorProps} className={`relative ${cursorLabel && pointer ? "cursor-none" : ""}`}>
+    <div {...cursorProps} className={`relative ${fillHeight ? "md:h-full" : ""} ${cursorLabel && pointer ? "cursor-none" : ""}`}>
       <div
         // @container: overlay text sizes itself in cqw, i.e. in proportion to the cover's width.
-        className={`@container relative overflow-hidden rounded-[8px] ${isSide ? "aspect-[16/10] bg-[#1D1D1D] md:aspect-[2/1]" : "bg-[#1a1a1a]"}`}
-        style={{ aspectRatio: isSide ? undefined : aspect, backgroundColor: background }}
+        data-cover
+        className={`@container relative overflow-hidden rounded-[8px] ${isSide ? "aspect-[16/10] bg-[#1D1D1D] md:aspect-[2/1]" : `bg-[#1D1D1D] aspect-[var(--cover-ar)] ${fillHeight ? "md:aspect-auto md:h-full" : ""}`}`}
+        style={{ "--cover-ar": aspect.replace(/\s/g, ""), backgroundColor: background } as React.CSSProperties}
       >
         {!src && placeholder && (
           <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
-            <span className="font-serif text-xl leading-[1.25] text-white/70">{placeholder}</span>
+            <span className="section-title text-white/70">{placeholder}</span>
           </div>
         )}
         {/* With text over the cover, the artwork shrinks a little and drops below it, running off the
             bottom edge like the reference layout. */}
+        <div className="absolute inset-0" style={zoom ? { scale: zoom } : undefined}>
         {hoverCover === "capybara" && <CapyHoverCover selfHover={false} fill stage={overlay ? { width: 0.86, top: 0.155 } : undefined} />}
         {/* TAP stays whole: it tucks up beside the text (its pieces clear the words) and its bottom edge
             stops just inside the card, so nothing is cropped. */}
@@ -99,6 +111,8 @@ function Cover({
             stage={overlay && !isSide ? { width: 0.8, top: 0.15 } : undefined}
           />
         )}
+        {hoverCover === "responsive" && <ResponsiveHoverCover selfHover={false} />}
+        </div>
         {src && !hoverCover && (
           <motion.div
             className="absolute inset-0"
@@ -123,18 +137,25 @@ function Cover({
             // Top-left, like the reference: ~6% in from the left, ~8% down, statement up to ~47% wide.
             <div className="pointer-events-none absolute left-0 top-0 z-20 hidden pl-[6.3cqw] pt-[7.5cqw] md:block">{overlay}</div>
           ))}
+        {rim && <span aria-hidden className="cover-rim" />}
       </div>
       <AnimatePresence>
         {cursorLabel && pointer && (
           <motion.span
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-30 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-[#1c1c1c] shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
+            // Small dark tag in Inter caps, like a film-reel label: "↗ VIEW CASE".
+            className="pointer-events-none absolute left-0 top-0 z-30 inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] bg-[#1b1718]/85 px-2.5 py-1.5 font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-white backdrop-blur-sm"
             style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
+            {cursorLabel === "View case" && (
+              <svg aria-hidden viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square">
+                <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" />
+              </svg>
+            )}
             {cursorLabel}
           </motion.span>
         )}
@@ -163,6 +184,16 @@ export type WorkItem = {
   /** "/work/..." opens in place with the page transition; "https://..." opens in a new tab. */
   href?: string;
   inProgress?: boolean;
+  /** Full-width card (text left, cover right); otherwise a half-width card with the text under the cover. */
+  wide?: boolean;
+  /** Cover shape as a CSS aspect ratio; default "7 / 5". */
+  coverAspect?: string;
+  /** Enlarges the animated cover's artwork inside its tile. */
+  coverZoom?: number;
+  /** Tall card on the left of a group of three (from md up). */
+  feature?: boolean;
+  /** Replaces "In progress" (next to the title and on the hover cursor). */
+  progressLabel?: string;
 };
 
 // "All" (null) shows everything in the original order; the others light up one kind.
@@ -197,32 +228,34 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
   const inView = useInView(ref, { amount: 0.6 });
   const autoPlay = useNoHover() && !!item.hoverCover && inView;
   const tags = item.meta.split("/").join(" · ");
-  // Every card: the words in a narrow column at the bottom left, the cover filling the rest on the right
-  // (from md up). Phones stack them: cover first, words under it.
+  // Wide cards: the words in a column on the left, the cover on the right (from md up).
+  // Half-width cards, and every card on phones: cover first, words under it.
   const body = (
     <motion.div
       ref={ref}
       initial="rest"
       whileHover="hover"
       animate={autoPlay ? "hover" : "rest"}
-      className="group grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] md:items-end md:gap-8"
+      className={`group grid grid-cols-1 gap-4 ${item.wide ? "md:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] md:items-end md:gap-8" : item.feature ? "md:h-full md:grid-rows-[minmax(0,1fr)_auto] md:gap-6" : "md:gap-6"}`}
     >
-      <div className="md:order-last">
+      <div className={item.wide ? "md:order-last" : item.feature ? "md:min-h-0" : ""}>
         <Cover
-          cursorLabel={item.href?.startsWith("/") ? "View case" : item.inProgress ? "In progress" : undefined}
+          cursorLabel={item.href?.startsWith("/") ? "View case" : item.inProgress ? (item.progressLabel ?? "In progress") : undefined}
           src={item.cover}
           hoverCover={item.hoverCover}
           poster={item.poster}
           background={item.coverBackground}
           placeholder={item.placeholder}
           alt={`${item.title} cover`}
-          aspect="7 / 5"
+          aspect={item.coverAspect ?? "7 / 5"}
+          zoom={item.coverZoom}
+          fillHeight={item.feature}
         />
       </div>
-      <div className="md:pb-1">
-        <h3 className="text-sm font-semibold leading-[1.3] tracking-[-0.01em] text-ink md:text-base">
+      <div className={item.wide ? "md:pb-1" : ""}>
+        <h3 className="text-[13px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink md:text-sm">
           {item.title}
-          {item.inProgress && <span className="ml-2 font-normal text-subtle">In progress</span>}
+          {item.inProgress && <span className="ml-2 font-normal text-subtle">{item.progressLabel ?? "In progress"}</span>}
           {item.href?.startsWith("http") && (
             <span aria-hidden className="ml-1.5 inline-block font-normal text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
               ↗
@@ -230,11 +263,11 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
           )}
         </h3>
         {item.description && (
-          <p className="mt-2 font-serif text-xl leading-[1.12] tracking-[-0.015em] text-ink md:text-[clamp(20px,2vw,32px)]">
+          <p className={`mt-2 section-title text-ink ${item.wide ? "md:text-[clamp(20px,2vw,32px)]" : "md:text-[clamp(20px,1.7vw,28px)]"}`}>
             {item.description}
           </p>
         )}
-        <p className="mt-4 inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 font-sans text-xs uppercase tracking-[0.06em] text-muted">{tags}</p>
+        <p className="mt-4 inline-block rounded-[4px] bg-white/[0.07] px-2 py-1 eyebrow text-muted">{tags}</p>
       </div>
     </motion.div>
   );
@@ -242,19 +275,19 @@ function WorkCard({ item, dimmed }: { item: WorkItem; dimmed: boolean }) {
   const link = !item.href ? (
     body
   ) : item.href.startsWith("/") ? (
-    <Link href={item.href} aria-label={`Open ${item.title}`} className="block">
+    <Link href={item.href} aria-label={`Open ${item.title}`} className={`block ${item.feature ? "md:h-full" : ""}`}>
       {body}
     </Link>
   ) : (
-    <a href={item.href} target="_blank" rel="noreferrer" aria-label={`${item.title} (opens in a new tab)`} className="block">
+    <a href={item.href} target="_blank" rel="noreferrer" aria-label={`${item.title} (opens in a new tab)`} className={`block ${item.feature ? "md:h-full" : ""}`}>
       {body}
     </a>
   );
 
   return (
-    <Reveal>
+    <Reveal className={item.feature ? "md:h-full" : undefined}>
       {/* Dimmed cards fade back while another tag is lit, but stay clickable. */}
-      <div className={`transition-[opacity,filter] duration-500 ${dimmed ? "opacity-25 grayscale" : "opacity-100"}`}>{link}</div>
+      <div className={`transition-[opacity,filter] duration-500 ${item.feature ? "md:h-full" : ""} ${dimmed ? "opacity-25 grayscale" : "opacity-100"}`}>{link}</div>
     </Reveal>
   );
 }
@@ -297,10 +330,12 @@ export function WorkGrid({ items }: { items: WorkItem[] }) {
         })}
       </div>
       )}
-      <div className="grid grid-cols-1 gap-y-16 md:gap-y-28">
+      {/* Two columns from md up: a wide card spans both, the rest pair up side by side. (A `feature`
+          card would instead fill the left column for two rows, with the next two stacked beside it.) */}
+      <div className="grid grid-cols-1 gap-y-16 md:grid-cols-2 md:gap-x-8 md:gap-y-16">
         {ordered.map((i) => (
           // `layout` slides each card to its new spot when a tag reorders the grid.
-          <motion.div key={i.key} id={`project-${i.key}`} layout transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={i.key} id={`project-${i.key}`} data-wide={i.wide || undefined} className={i.wide ? "md:col-span-2" : i.feature ? "md:row-span-2" : undefined} layout transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
             <WorkCard item={i} dimmed={active !== null && i.tag !== active} />
           </motion.div>
         ))}

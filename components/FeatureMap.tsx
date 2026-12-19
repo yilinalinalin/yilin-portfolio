@@ -34,7 +34,7 @@ export function FeatureMap({ groups }: { groups: FeatureMapGroup[] }) {
       <div className="mt-6 space-y-8">
         {groups.map((g, gi) => (
           <div key={g.pool}>
-            <p className="text-xs uppercase tracking-[0.08em] text-subtle">{g.pool}</p>
+            <p className="eyebrow text-muted">{g.pool}</p>
             <ul className="mt-3 grid grid-cols-1 gap-[6px] sm:grid-cols-2">
               {g.items.map((it, i) => {
                 const id = `${gi}-${i}`;
@@ -59,7 +59,7 @@ export function FeatureMap({ groups }: { groups: FeatureMapGroup[] }) {
                           +
                         </span>
                       </span>
-                      {it.detail && <span className="mt-1 text-sm leading-[1.4] text-muted">{it.detail}</span>}
+                      {it.detail && <span className="mt-1 reading text-muted">{it.detail}</span>}
 
                       <span
                         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
@@ -68,10 +68,10 @@ export function FeatureMap({ groups }: { groups: FeatureMapGroup[] }) {
                       >
                         <span className="overflow-hidden">
                           <span className="block border-t border-rule pt-3">
-                            <span className="text-xs uppercase tracking-[0.08em] text-accent">
+                            <span className="eyebrow text-accent">
                               Pain point · {it.who}
                             </span>
-                            <span className="mt-1 block font-serif text-lg leading-[1.35] text-ink">“{it.pain}”</span>
+                            <span className="mt-1 block pull-quote text-ink">“{it.pain}”</span>
                           </span>
                         </span>
                       </span>

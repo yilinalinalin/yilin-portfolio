@@ -200,7 +200,7 @@ export function AgentPickList() {
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-rule px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
-          <p className="text-xs uppercase tracking-[0.08em] text-subtle">Scout agent · suggestions</p>
+          <p className="eyebrow text-muted">Scout agent · suggestions</p>
           <p className="mt-1 text-base">
             Picks for <span className="font-medium">{creator.handle}</span>{" "}
             <span className="text-muted">
@@ -247,7 +247,7 @@ export function AgentPickList() {
                 <div className="flex gap-3">
                   <div
                     aria-hidden
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-serif text-lg text-ink/60"
+                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] font-display text-lg font-medium text-ink/60"
                     style={{ background: p.swatch }}
                   >
                     {p.name[0]}
@@ -382,7 +382,7 @@ export function AgentPickList() {
         {/* Side rail: send gate + what the agent learned */}
         <aside className="flex flex-col gap-5 border-t border-rule bg-canvas/60 px-4 py-4 sm:px-5 lg:border-l lg:border-t-0">
           <div>
-            <p className="text-xs uppercase tracking-[0.08em] text-subtle">Ready to send</p>
+            <p className="eyebrow text-muted">Ready to send</p>
             <p className="mt-1 text-sm text-muted">
               {counts.approved} approved · {counts.pending} waiting on you
             </p>
@@ -423,7 +423,7 @@ export function AgentPickList() {
           </div>
 
           <div>
-            <p className="text-xs uppercase tracking-[0.08em] text-subtle">What the agent learned</p>
+            <p className="eyebrow text-muted">What the agent learned</p>
             {learned.length === 0 ? (
               <p className="mt-1 text-xs leading-[1.4] text-muted">
                 Reject a pick and say why. Your corrections change tomorrow&apos;s suggestions.

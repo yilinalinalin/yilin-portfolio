@@ -335,7 +335,7 @@ export function AlertsHoverCover({
       >
         {/* Beats 1–2: the app. */}
         <Layer src="b-screen" variants={v(screenVariants)} z={1} />
-        {!reduce && <Sheen step={step} />}
+        {(!reduce || step === "s0") && <Sheen step={step} />}
         {/* The glass must not sit inside a fading wrapper, or its blur would only see that wrapper. */}
         <Glass variants={v(navVariants)} side={!!side} />
         <Layer src="b-icons" variants={v(navVariants)} z={5} />

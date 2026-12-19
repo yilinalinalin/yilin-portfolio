@@ -8,8 +8,8 @@ import { FeatureMap } from "./FeatureMap";
 import { Flow } from "./Flow";
 import { FlowToggle } from "./FlowToggle";
 
-const eyebrow = "text-xs uppercase tracking-[0.08em] text-subtle";
-const body = "text-sm leading-[1.4] text-muted";
+const eyebrow = "eyebrow text-muted";
+const body = "reading text-muted";
 
 // Sections sit 110px apart (mt-[110px] on <section>). An eyebrow heading partway through a
 // section starts a new part too, so it gets the same gap: 20px from space-y-5 + 90px.
@@ -20,11 +20,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
         <Reveal className={block.small ? "pt-10" : block.eyebrow && !first ? "pt-[90px]" : ""}>
           {block.eyebrow && <p className={eyebrow}>{block.eyebrow}</p>}
           {block.title && (
-            <h2
-              className={`font-serif text-ink ${
-                block.small ? "text-xl" : "mt-3 text-xl"
-              } leading-[1.25]`}
-            >
+            <h2 className={`section-title text-ink ${block.small ? "text-xl" : "mt-3"}`}>
               {block.title}
             </h2>
           )}
@@ -37,7 +33,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p key={i} className={`${body} ${i === 0 ? "mt-1" : "mt-3"}`}>
+              <p key={i} className={`${body} ${i === 0 ? "mt-2" : "mt-3"}`}>
                 {p}
               </p>
             )
@@ -65,13 +61,13 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
               <div key={c.title}>
                 {c.media && <MediaFrame media={c.media} />}
                 <div className="px-[3px] pt-3">
-                  <p className="text-sm leading-[1.35] text-ink">{c.title}</p>
+                  <p className="text-base font-medium leading-[1.35] text-ink">{c.title}</p>
                   <p className={`${body} mt-2`}>{c.body}</p>
                 </div>
               </div>
             ) : (
               <div key={c.title} className="rounded-[3px] bg-well px-6 py-7">
-                <p className="text-sm text-ink">{c.title}</p>
+                <p className="text-base font-medium tracking-[-0.015em] text-ink">{c.title}</p>
                 <p className={`${body} mt-2`}>{c.body}</p>
               </div>
             )
@@ -80,10 +76,10 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
       );
     case "captioned":
       return (
-        <Reveal className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,580px)_1fr] md:gap-[30px]">
+        <Reveal className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(230px,1fr)] lg:gap-[30px]">
           <MediaFrame media={block.media} />
-          <div className={`flex flex-col ${block.alignCaption === "end" ? "justify-end" : "justify-center md:justify-end md:pb-14"}`}>
-            {block.title && <p className="text-sm text-ink">{block.title}</p>}
+          <div className={`flex flex-col ${block.alignCaption === "end" ? "justify-end" : "justify-center lg:justify-end lg:pb-14"}`}>
+            {block.title && <p className="text-base font-medium tracking-[-0.015em] text-ink">{block.title}</p>}
             <p className={`${body} mt-1`}>{block.body}</p>
             {block.highlights && (
               <div className="mt-4">
@@ -165,7 +161,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                 className="grid grid-cols-1 gap-1 border-b border-rule py-4 md:grid-cols-[140px_1fr] md:gap-[30px]"
               >
                 <dt className={`${eyebrow} md:pt-[3px]`}>{item.label}</dt>
-                <dd className="text-sm leading-[1.4] text-ink">{item.body}</dd>
+                <dd className="reading text-ink">{item.body}</dd>
               </div>
             ))}
           </dl>
@@ -180,9 +176,9 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                 key={l.title}
                 className="grid grid-cols-[44px_1fr] gap-x-4 border-b border-rule py-6 md:grid-cols-[72px_1fr] md:gap-x-[30px]"
               >
-                <span className="font-serif text-xl leading-none text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="eyebrow pt-1 text-accent">{String(i + 1).padStart(2, "0")}</span>
                 <div>
-                  <p className="font-serif text-lg leading-[1.3] text-ink">{l.title}</p>
+                  <p className="subheading text-ink">{l.title}</p>
                   {l.body && <p className={`${body} mt-2 max-w-[620px]`}>{l.body}</p>}
                 </div>
               </li>
@@ -211,7 +207,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
             </div>
             <div>
               <p className={eyebrow}>{block.role}</p>
-              <p className="mt-1 font-serif text-xl leading-[1.2] text-ink">{block.name}</p>
+              <p className="mt-1 section-title text-ink">{block.name}</p>
               <p className={`${body} mt-2 max-w-[620px]`}>{block.summary}</p>
             </div>
           </div>
@@ -231,7 +227,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                     <ol className={`mt-3 grid grid-cols-1 gap-[6px] sm:grid-cols-2 ${col.items.length >= 4 ? "lg:grid-cols-4" : col.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
                       {col.items.map((it, i) => (
                         <li key={i} className="rounded-[3px] bg-[#1f1f1f] px-4 py-4">
-                          <span className="font-serif text-xl leading-none text-accent">{i + 1}</span>
+                          <span className="eyebrow pt-1 text-accent">{i + 1}</span>
                           <p className="mt-3 text-sm leading-[1.35] text-ink">{label(it)}</p>
                           {detail(it) && <p className="mt-1 text-xs leading-[1.4] text-muted">{detail(it)}</p>}
                         </li>
@@ -245,7 +241,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                   <p className={eyebrow}>{col.title}</p>
                   <ul className="mt-3 list-disc space-y-2 pl-4">
                     {col.items.map((it, i) => (
-                      <li key={i} className="text-sm leading-[1.4] text-ink">
+                      <li key={i} className="reading text-ink">
                         {label(it)}
                         {detail(it) && <span className="text-muted"> · {detail(it)}</span>}
                       </li>
@@ -263,7 +259,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
           <p className={eyebrow}>
             Highlight {block.number} · {block.pool}
           </p>
-          <h3 className="mt-2 font-serif text-xl leading-[1.25] text-ink">{block.title}</h3>
+          <h3 className="mt-2 section-title text-ink">{block.title}</h3>
           <div className="mt-5 space-y-3">
             <MediaFrame media={block.media} />
             {block.media2 && <MediaFrame media={block.media2} />}
@@ -290,7 +286,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                       <p className={eyebrow}>{lv.title}</p>
                       <ul className="mt-2 space-y-1">
                         {lv.items.map((it) => (
-                          <li key={it} className="text-sm leading-[1.4] text-ink">
+                          <li key={it} className="reading text-ink">
                             {it}
                           </li>
                         ))}
@@ -305,17 +301,17 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
                 // With a quote, the tile runs full width: the number on the left, the quote on the right.
                 <div className="grid grid-cols-1 gap-5 rounded-[3px] bg-teal-tile px-6 py-6 md:grid-cols-[minmax(0,240px)_1fr] md:gap-8 md:px-8">
                   <div>
-                    <p className="font-serif text-2xl leading-none text-ink">{block.metric.value}</p>
+                    <p className="metric text-ink">{block.metric.value}</p>
                     <p className="mt-2 text-sm leading-[1.35] text-ink/80">{block.metric.label}</p>
                   </div>
-                  <p className="border-t border-ink/15 pt-5 font-serif text-lg leading-[1.35] text-ink md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                  <p className="border-t border-ink/15 pt-5 pull-quote text-ink md:border-l md:border-t-0 md:pl-8 md:pt-0">
                     “{block.metric.quote}”
-                    <span className="mt-2 block font-sans text-xs text-ink/60">Affiliate agency user</span>
+                    <span className="eyebrow mt-2 block text-ink/60">Affiliate agency user</span>
                   </p>
                 </div>
               ) : (
                 <div className="flex flex-col justify-center rounded-[3px] bg-teal-tile px-6 py-6 md:self-start">
-                  <p className="font-serif text-2xl leading-none text-ink">{block.metric.value}</p>
+                  <p className="metric text-ink">{block.metric.value}</p>
                   <p className="mt-2 text-sm leading-[1.35] text-ink/80">{block.metric.label}</p>
                 </div>
               ))}
@@ -336,9 +332,9 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
               <p className={eyebrow}>
                 Pool {i + 1} · for {pool.user}
               </p>
-              <p className="mt-1 font-serif text-xl leading-[1.2] text-ink">{pool.name}</p>
-              <p className="mt-5 text-xs uppercase tracking-[0.08em] text-accent">Goal</p>
-              <p className="mt-1 text-sm leading-[1.4] text-ink">{pool.goal}</p>
+              <p className="mt-1 section-title text-ink">{pool.name}</p>
+              <p className="mt-5 eyebrow text-accent">Goal</p>
+              <p className="mt-1 reading text-ink">{pool.goal}</p>
               {pool.features && pool.features.length > 0 && <p className={`${eyebrow} mt-5`}>Features</p>}
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {pool.features?.map((f) => (
@@ -356,7 +352,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
         <Reveal className="grid grid-cols-1 gap-[6px] sm:grid-cols-2 lg:grid-cols-3">
           {block.items.map((q, i) => (
             <figure key={i} className="flex flex-col justify-between rounded-[3px] bg-well px-6 py-7">
-              <blockquote className="font-serif text-lg leading-[1.35] text-ink">“{q.quote}”</blockquote>
+              <blockquote className="pull-quote text-ink">“{q.quote}”</blockquote>
               <figcaption className={`${eyebrow} mt-5`}>{q.who}</figcaption>
             </figure>
           ))}
@@ -373,7 +369,7 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
     case "note":
       return (
         <Reveal className="rounded-[4px] border border-dashed border-accent/50 px-5 py-4">
-          <p className="text-xs uppercase tracking-[0.08em] text-accent">{block.label}</p>
+          <p className="eyebrow text-accent">{block.label}</p>
           <p className={`${body} mt-1`}>{block.body}</p>
         </Reveal>
       );
@@ -396,16 +392,18 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
           {/* A 1px gap over a rule-colored card draws the lines between cells, in any grid shape */}
           <div
             className={`grid grid-cols-1 gap-px overflow-hidden rounded-[16px] border border-rule bg-rule shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${
-              block.items.length === 1 ? "" : block.items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+              block.items.length === 1 ? "" :
+              block.items.length === 3 ? "sm:grid-cols-3" :
+              block.items.some((m) => m.value.length > 7) ? "lg:grid-cols-2" : "sm:grid-cols-2"
             }`}
           >
             {block.items.map((m) => (
-              <div key={m.label} className="flex flex-col bg-[#0c1426] px-7 py-8 md:px-9 md:py-10">
+              <div key={m.label} className="flex min-w-0 flex-col bg-[#0c1426] px-6 py-8 lg:px-9 lg:py-10">
                 {/* The cell is a size container, so the number scales to fit its cell on any screen */}
                 <div className="@container flex flex-1 flex-col">
-                  <p className="font-sans text-xs uppercase tracking-[0.14em] text-accent">{m.label}</p>
-                  <p className="mt-4 whitespace-nowrap font-serif fs-even [--fluid-fs:clamp(24px,12.5cqw,48px)] leading-none text-accent">{m.value}</p>
-                  <p className="mt-4 max-w-[300px] text-sm leading-[1.45] text-muted">{m.body}</p>
+                  <p className="eyebrow text-accent">{m.label}</p>
+                  <p className="metric mt-4 text-accent" data-series={m.value.length > 7}>{m.value}</p>
+                  <p className="reading mt-4 max-w-[36ch] text-muted">{m.body}</p>
                   {m.link && (
                     <a
                       href={m.link.href}
@@ -427,9 +425,9 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
           {block.items.map((s) => (
             <div
               key={s.label}
-              className="flex flex-col items-center justify-center rounded-[3px] bg-teal-tile px-6 py-10 text-center"
+              className="@container flex flex-col items-center justify-center rounded-[3px] bg-teal-tile px-6 py-10 text-center"
             >
-              <p className="whitespace-nowrap font-serif fs-even [--fluid-fs:clamp(28px,3.4vw,40px)] leading-none text-ink">{s.value}</p>
+              <p className="metric text-ink" data-series={s.value.length > 7}>{s.value}</p>
               <p className="mt-3 max-w-[220px] text-sm leading-[1.3] text-ink/80">{s.label}</p>
             </div>
           ))}

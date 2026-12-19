@@ -1,0 +1,112 @@
+.contact {
+  --gutter: clamp(20px, 2.3vw, 60px);
+  display: grid;
+  justify-items: center;
+  padding-top: clamp(68px, 10svh, 144px);
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  background: var(--color-canvas);
+  color: #f5f2ee;
+}
+.horizon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 12px;
+  pointer-events: none;
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--gutter);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffffff16 14%, #ffffff38 50%, #ffffff16 86%, transparent);
+}
+.point {
+  position: relative;
+  width: clamp(8px, 0.68vw, 12px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px #4d8bff59;
+}
+.email,
+.bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.email {
+  margin-top: clamp(38px, 5.5svh, 80px);
+  font: 450 clamp(28px, 3vw, 56px)/1.15 var(--font-display);
+  letter-spacing: -0.047em;
+  gap: 0.24em;
+}
+.contact svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  transition: transform 300ms cubic-bezier(.22,1,.36,1), color 200ms ease;
+}
+.email svg {
+  width: 0.51em;
+  height: 0.51em;
+  align-self: center;
+  margin-top: -0.21em;
+}
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-inline: var(--gutter);
+  margin-top: clamp(48px, 6.6svh, 104px);
+  color: #93939a;
+}
+.bottom a {
+  gap: 0.65em;
+  color: #f5f2ee;
+}
+.contact a:is(:hover, :focus-visible) svg {
+  color: var(--color-accent);
+  transform: translate(9%, -9%);
+}
+.contact a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 5px;
+}
+@media (max-width: 767px) {
+  .contact { padding-top: clamp(40px, 6.5svh, 72px); }
+  .email { font-size: min(5.5vw, 28px); margin-top: 32px; }
+  .bottom { margin-top: 38px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact[data-closing="ready"] :is(.point, .email, .bottom) { opacity: 0; }
+  .contact[data-closing="play"] .point {
+    animation: focusPoint 740ms 820ms both;
+  }
+  .contact[data-closing="play"] .email {
+    animation: revealContact 650ms 430ms cubic-bezier(.44,0,.28,1) backwards;
+  }
+  .contact[data-closing="play"] .bottom {
+    animation: revealContact 580ms 570ms ease-out backwards;
+  }
+  .contact:focus-within :is(.email, .bottom) {
+    opacity: 1 !important;
+  }
+}
+@keyframes focusPoint {
+  0% { opacity: 0; transform: scale(.25); background: white; }
+  19% { opacity: 1; transform: scale(.65); background: #fff; box-shadow: 0 0 16px 4px #ffffff80; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes revealContact {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact svg { transition: none; }
+  .contact a:is(:hover, :focus-visible) svg { transform: none; }
+}

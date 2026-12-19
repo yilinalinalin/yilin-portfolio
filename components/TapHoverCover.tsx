@@ -268,7 +268,7 @@ export function TapHoverCover({
           <Layer key={p.pill} src={p.pill} variants={v(pillVariants(p.pill, p.src, p.slot, i))} z={8} />
         ))}
 
-        {!reduce && <Sheen step={step} />}
+        {(!reduce || step === "s0") && <Sheen step={step} />}
       </motion.div>
     </div>
   );

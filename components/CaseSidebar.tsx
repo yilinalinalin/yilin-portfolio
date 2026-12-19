@@ -35,7 +35,7 @@ function NavLink({
       href={`#${id}`}
       onClick={(e) => onClick(e, id)}
       aria-current={current ? "location" : undefined}
-      className={`transition-colors duration-300 ${active ? "text-accent" : "text-subtle hover:text-ink"}`}
+      className={`transition-colors duration-300 ${active ? "text-accent" : "text-muted hover:text-ink"}`}
     >
       {label}
     </a>
@@ -160,15 +160,15 @@ export function CaseSidebar({
         {/* Back to the homepage grid, with the usual page transition */}
         <TransitionLink
           href="/"
-          className="group mb-6 inline-flex items-center gap-1.5 text-sm text-subtle transition-colors hover:text-ink"
+          className="group mb-6 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
         >
           <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-0.5">
             ←
           </span>
           All projects
         </TransitionLink>
-        <p className="font-serif text-base">{title}</p>
-        <p className="mt-2 text-sm leading-[1.35] text-subtle">{blurb}</p>
+        <p className="font-display text-balance text-base font-medium leading-[1.25] tracking-[-0.025em]">{title}</p>
+        <p className="mt-2 text-sm leading-[1.45] text-muted">{blurb}</p>
         <ul className="mt-[22px] space-y-[10px] text-sm">
           {groupItems(items).map((entry) =>
             "children" in entry ? (

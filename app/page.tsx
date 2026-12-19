@@ -1,32 +1,44 @@
-import { projects, recognitions } from "@/content/site";
+import { projectGroups, projects, recognitions, type ProjectSummary } from "@/content/site";
 import { WorkGrid, type WorkItem } from "@/components/ProjectRow";
-// The glass-ball hero is kept in components/BallHero.tsx: swap <Hero /> for <BallHero /> to bring it back.
-import { Hero } from "@/components/Hero";
+import { WorkShowcase } from "@/components/WorkShowcase";
+import styles from "@/components/LensHero.module.css";
+import { LensHero } from "@/components/LensHero";
 import { Opening } from "@/components/Opening";
-import { BlobFooter } from "@/components/BlobFooter";
 
 // Award cards (Globbbe, The Game of Equality, DataSense) are hidden for now; set to true to show
 // them again, which also brings back the All / Products / Awards chips above the grid.
 const SHOW_AWARDS = false;
 
-// Products (the case studies) first, then awards. Creative work gets its own tag once it's added.
-const work: WorkItem[] = [
-  ...projects
-    .filter((p) => !p.unlisted)
-    .map((p) => ({
-      key: p.slug,
-      tag: "products" as const,
-      title: p.title.replace(" 🚧", ""),
-      meta: p.meta,
-      description: p.description,
-      cover: p.covers[0],
-      hoverCover: p.hoverCover,
-      coverLayout: p.coverLayout,
-      poster: p.poster,
-      coverBackground: p.coverBackground,
-      href: p.hasCaseStudy ? `/work/${p.slug}` : undefined,
-      inProgress: !p.hasCaseStudy,
-    })),
+const toItem = (p: ProjectSummary): WorkItem => ({
+  key: p.slug,
+  tag: "products" as const,
+  title: p.title.replace(" 🚧", ""),
+  meta: p.meta,
+  description: p.description,
+  cover: p.covers[0],
+  hoverCover: p.hoverCover,
+  coverLayout: p.coverLayout,
+  wide: p.wide,
+  feature: p.feature,
+  progressLabel: p.progressLabel,
+  coverAspect: p.coverAspect,
+  coverZoom: p.coverZoom,
+  poster: p.poster,
+  coverBackground: p.coverBackground,
+  href: p.hasCaseStudy ? `/work/${p.slug}` : undefined,
+  inProgress: !p.hasCaseStudy,
+});
+
+const listed = projects.filter((p) => !p.unlisted);
+
+// One homepage section per group (content/site.ts), each with its own heading and grid.
+const sections = projectGroups
+  .map((g) => ({ ...g, items: listed.filter((p) => p.group === g.id).map(toItem) }))
+  .filter((g) => g.items.length > 0);
+
+// Projects without a group, plus awards when they're switched on, go in a last section with no heading.
+const rest: WorkItem[] = [
+  ...listed.filter((p) => !p.group).map(toItem),
   ...(SHOW_AWARDS ? recognitions : []).map((r) => ({
     key: `award-${r.title}`,
     tag: "awards" as const,
@@ -43,28 +55,38 @@ const work: WorkItem[] = [
 export default function Home() {
   return (
     <main>
-      {/* Decides before first paint whether the opening plays (once per session), so nothing flashes. */}
+      {/* Run on a fresh homepage load or reload. In-site returns and anchors stay instant. */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `(function(){var d=document.documentElement;try{d.dataset.opening=(sessionStorage.getItem("opening-played")||matchMedia("(prefers-reduced-motion: reduce)").matches)?"done":"loading"}catch(e){d.dataset.opening="done"}})()`,
+          __html: `(function(){
+            var root = document.documentElement;
+            var nav = performance.getEntriesByType("navigation")[0];
+            var skip = location.hash || (nav && nav.type === "back_forward") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+            root.dataset.opening = skip ? "done" : "loading";
+            if (!skip) setTimeout(function(){
+              if (root.dataset.opening === "loading") root.dataset.opening = "done";
+            }, 6000);
+          })()`,
         }}
       />
       <Opening />
 
-      {/* Hero (components/Hero.tsx) */}
-      <Hero />
+      <div className={styles.home}>
+      <LensHero />
 
-      {/* Projects: products and awards in one grid, with tags to light up each kind */}
+      {/* Projects, in sections by what each one shows about how Yilin works */}
       {/* Full-bleed band on the page black */}
-      <div id="work" className="scroll-mt-0 bg-black">
-        <section className="mx-auto max-w-[1600px] px-5 pb-8 pt-16 md:px-10">
-          <h2 className="sr-only">Selected Projects</h2>
-          <WorkGrid items={work} />
+      <div id="work" className={styles.work}>
+        <section className="pb-8">
+          <WorkShowcase groups={sections.map((g) => ({ id: g.id, title: g.title, items: g.items }))} />
+          {rest.length > 0 && (
+            <div className={sections.length ? "mt-24 md:mt-40" : ""}>
+              <WorkGrid items={rest} />
+            </div>
+          )}
         </section>
       </div>
-
-      {/* Closing band: quote + hoverable half sphere rising out of the footer (components/BlobFooter.tsx) */}
-      <BlobFooter />
+      </div>
     </main>
   );
 }

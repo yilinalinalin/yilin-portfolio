@@ -1,12 +1,10 @@
 @import "tailwindcss";
-@import "@fontsource/montaga";
 @import "@fontsource-variable/inter";
 
-/* Inter Display: Inter's large-size design (its opsz axis), a free stand-in for Neue Montreal in the
-   homepage headline. Its own family name, so the body's Inter is untouched. Files copied from
-   @fontsource-variable/inter (SIL Open Font License). */
+/* Inter Display uses the optical-size axis of the bundled Inter files. */
 @font-face {
   font-family: "Inter Display";
+  font-variation-settings: "opsz" 32;
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
@@ -15,6 +13,7 @@
 }
 @font-face {
   font-family: "Inter Display";
+  font-variation-settings: "opsz" 32;
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
@@ -42,16 +41,15 @@
 }
 
 @theme {
-  --font-serif: "Montaga", Georgia, serif;
+  --font-mono: Menlo, Consolas, monospace;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-display: "Inter Display", "Inter Variable", system-ui, sans-serif;
 
-  /* Type scale: the only font sizes the site uses (text-xs … text-3xl). Tailwind's defaults are
-     cleared first so these set the size only; line height stays with each element's leading-*. */
+  /* Utility sizes for compact UI and supporting text. */
   --text-*: initial;
   --text-xs: 12px; /* labels, tags, captions */
-  --text-sm: 14px; /* body, links, footer */
-  --text-base: 16px; /* larger body */
+  --text-sm: 14px; /* sidebar and compact UI */
+  --text-base: 16px; /* reading text */
   --text-lg: 20px; /* quotes, takeaway headings */
   --text-xl: 24px; /* section headings, lead paragraphs, phone page titles */
   --text-2xl: 32px; /* page titles */
@@ -81,21 +79,169 @@ body {
   line-height: 1.35;
 }
 
+/* Shared roles for the portfolio, including captions inside case studies. */
+@layer components {
+  .case-title, .section-title, .subheading, .metric {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .case-title {
+    font-size: clamp(36px, 3.1vw, 40px);
+    line-height: 1.12;
+  }
+  .section-title {
+    font-size: clamp(24px, 2.15vw, 28px);
+    line-height: 1.2;
+  }
+  .subheading {
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+  .reading {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .pull-quote {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: clamp(11px, 0.88vw, 12px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .metric {
+    --metric-size: clamp(40px, 3.6vw, 48px);
+    font-size: var(--metric-size);
+    line-height: 1.06;
+    font-variant-numeric: lining-nums;
+  }
+  /* Several percentages can share a cell. Scale those strings to the
+     available inline space, leaving single numbers at display size. */
+  .metric[data-series="true"] {
+    font-size: min(var(--metric-size), 12.5cqw);
+    white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .case-title { font-size: clamp(28px, 7.6vw, 36px); }
+    .section-title { font-size: clamp(22px, 5.6vw, 24px); }
+  }
+}
+
 ::selection {
   background: #1f4a46;
 }
 
 
-/* Homepage opening (components/Opening.tsx): <html data-opening> says where it is.
-   While it loads, the page can't scroll and the hero waits off to each side; as the hole opens,
-   the two halves of the hero drift in, like figures entering a scene. */
-html[data-opening="loading"],
-html[data-opening="reveal"] {
+/* Homepage opening. The two masks uncover a stationary wordmark. The same
+   frame starts this sequence and the optical animation in playOpening(). */
+.opening-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
   overflow: hidden;
 }
-html[data-opening="done"] .opening-overlay {
-  display: none;
+html:is([data-opening="loading"], [data-opening="reveal"]) .opening-overlay {
+  display: block;
 }
+.opening-overlay::before,
+.opening-overlay::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: calc(50% + 1px);
+  background: #040406;
+}
+.opening-overlay::before { top: 0; --exit: -100%; }
+.opening-overlay::after { bottom: 0; --exit: 100%; }
+.opening-name {
+  position: absolute;
+  z-index: 1;
+  inset: 54.5% 0 auto;
+  translate: 0 -50%;
+  color: #646468;
+  text-align: center;
+  font: 400 clamp(12px, 0.84vw, 16px)/1 var(--font-mono);
+}
+.opening-beam,
+.closing-beam {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  inset-inline: 0;
+  height: clamp(1px, 0.18vh, 2px);
+  translate: 0 -50%;
+  transform: scaleX(0);
+  background: #e0e0df;
+  box-shadow: 0 0 4px #fff9, 0 0 13px 4px #ffffff42;
+}
+.opening-beam::after,
+.closing-beam::after {
+  content: "";
+  position: absolute;
+  inset: -3.5vh 0;
+  background: linear-gradient(transparent, #ffffff24 50%, transparent);
+  opacity: 0;
+}
+html[data-opening="reveal"] .opening-overlay {
+  animation: opening-clear 0s 1550ms forwards;
+}
+@keyframes opening-clear {
+  to { visibility: hidden; }
+}
+html[data-opening="reveal"] .opening-name {
+  animation: opening-fade 180ms 520ms ease-in both;
+}
+html[data-opening="reveal"] .opening-beam {
+  animation: opening-streak 240ms 680ms cubic-bezier(.09,.33,.31,1) forwards,
+             opening-flash 540ms 940ms linear forwards;
+}
+html[data-opening="reveal"] .opening-beam::after {
+  animation: opening-halo 460ms 940ms ease-out both;
+}
+html[data-opening="reveal"] .opening-overlay::before,
+html[data-opening="reveal"] .opening-overlay::after {
+  animation: opening-shutters 380ms 1170ms cubic-bezier(.5,.046,.399,.941) both;
+}
+html[data-opening="loading"] .site-header { opacity: 0; }
+html[data-opening="reveal"] .site-header {
+  animation: opening-fade 340ms 1370ms ease-in reverse both;
+}
+@keyframes opening-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes opening-streak {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes opening-flash {
+  0%, 30% { opacity: .87; scale: 1 1; }
+  46% { opacity: .6; scale: 1 1.8; }
+  59% { opacity: .13; scale: 1 7; }
+  100% { opacity: 0; scale: 1 10; }
+}
+@keyframes opening-halo {
+  0% { opacity: 0; transform: scaleY(.1); }
+  55% { opacity: 1; transform: scaleY(.8); }
+  100% { opacity: 0; transform: scaleY(1.2); }
+}
+@keyframes opening-shutters {
+  to { transform: translate3d(0, var(--exit), 0); }
+}
+
 html[data-opening="loading"] .opening-left {
   opacity: 0 !important;
   translate: -90px 0;
@@ -107,6 +253,12 @@ html[data-opening="loading"] .opening-right {
 html[data-opening="reveal"] .opening-left,
 html[data-opening="reveal"] .opening-right {
   transition: translate 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.9s ease 0.45s;
+}
+
+/* Logo hero (components/LogoHero.tsx): the finished logo shows straight away unless the opening is
+   about to play, in which case it draws itself instead. */
+html:not([data-opening="done"]) .logo-still {
+  visibility: hidden;
 }
 
 /* Map window: OpenStreetMap tiles turned into a calm night map. */
@@ -202,10 +354,23 @@ html[data-opening="reveal"] .opening-right {
 }
 @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
 
-/* Homepage closing band: the half sphere sits right on the footer, so drop the footer's top rule there. */
-body:has([data-blob-band]) .footer-rule { border-top-color: transparent; }
+/* The footer uses the same light and halo, drawing the streak back to its origin. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-closing="play"] .closing-beam {
+    animation: opening-streak 640ms 320ms cubic-bezier(.25,0,.34,1) reverse both,
+               closing-intensity 960ms ease both;
+  }
+  [data-closing="play"] .closing-beam::after {
+    animation: opening-halo 820ms 80ms ease-in-out both;
+  }
+}
+@keyframes closing-intensity {
+  0%, 100% { opacity: 0; }
+  32% { opacity: .48; }
+  87% { opacity: .92; }
+}
 
-/* Blinking text caret (BlobFooter's typing quote). */
+/* Blinking text caret for TypeSwap. */
 @keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
 /* Hero text: sizes scale with the hero (--fs design px × --u), snapped to an even whole pixel where supported. */
@@ -224,3 +389,89 @@ body:has([data-blob-band]) .footer-rule { border-top-color: transparent; }
 /* The typing caret in the homepage hero headline, blinking while it waits. */
 @keyframes hero-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .hero-caret-blink { animation: hero-caret 1s steps(1) infinite; }
+
+/* Liquid-glass rim on the homepage covers (components/ProjectRow.tsx, Cover with rim). Hidden at rest;
+   on hover a thin edge of light appears, brightest on the part of the rim nearest the pointer and on
+   the opposite corner, with a soft glow just inside. The pointer position comes from WorkShowcase.tsx
+   as --rx / --ry (percent of the cover). */
+.cover-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 0 14px rgba(255, 255, 255, 0.06);
+}
+.rim-host:hover .cover-rim {
+  opacity: 1;
+}
+.cover-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background:
+    radial-gradient(45% 70% at var(--rx, 20%) var(--ry, 20%), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.18) 55%, transparent 80%),
+    radial-gradient(40% 60% at calc(100% - var(--rx, 20%)) calc(100% - var(--ry, 20%)), rgba(255, 255, 255, 0.3), transparent 75%),
+    rgba(255, 255, 255, 0.06);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* A soft bloom of the same light, just inside the rim near the pointer. */
+.cover-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(30% 50% at var(--rx, 20%) var(--ry, 20%), rgba(255, 255, 255, 0.07), transparent 70%);
+  mask: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000), linear-gradient(#000, transparent 20%, transparent 80%, #000);
+  mask-composite: add;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Keep the navigation and its spacing consistent across routes. */
+header.site-header {
+  padding-inline: clamp(10px, 2.3vw - 10px, 50px);
+}
+header.site-header > div:first-child,
+header.site-header [aria-controls="site-menu"] {
+  border-radius: 10px;
+}
+@media (max-width: 639px) {
+  header.site-header {
+    font-size: clamp(9px, 2.65vw, 11px);
+    letter-spacing: 0.035em;
+  }
+  header.site-header > div:first-child { padding-left: 6px; }
+  header.site-header > div:first-child > a { padding-right: 1vw; }
+  header.site-header nav { padding-inline: 1.5vw 0; }
+  header.site-header nav > * {
+    min-width: 0;
+    padding-inline: 1.5vw;
+  }
+  header.site-header [aria-controls="site-menu"] {
+    padding-inline: 2.4vw;
+    gap: 1.7vw;
+  }
+}
+
+/* The navigation stays registered to the viewport throughout the glass wipe. */
+html[data-passage] { scroll-behavior: auto; overscroll-behavior: none; }
+html[data-passage="cover"] .site-header {
+  opacity: .07;
+  transition: opacity 310ms 260ms ease-in;
+}
+html[data-passage="hold"] .site-header { opacity: .07; }
+html[data-passage="reveal"] .site-header {
+  opacity: 1;
+  transition: opacity 320ms 120ms ease-out;
+}

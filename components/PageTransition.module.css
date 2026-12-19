@@ -1,0 +1,147 @@
+/* The glass straddles the curtain edge so the live page refracts on the left
+   and the right bevel stays visible against the dark background. */
+.stage, .shield {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+.stage {
+  --pane: min(29.5vw, 62svh);
+  --over: calc(var(--pane) / 2 + 5.5vh + 32px);
+  z-index: 88;
+  pointer-events: none;
+}
+.shield {
+  z-index: 110;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+:global(html:not([data-passage-locked])) .shield { display: none; }
+/* SVG image percentages resolve against the SVG viewport. It must match
+   the sampling surface, even when only part of the glass is on screen. */
+.filter {
+  position: absolute;
+  width: var(--pane);
+  height: calc(100% + var(--pane) * .31);
+  pointer-events: none;
+}
+.history {
+  position: fixed;
+  inset: 0;
+  z-index: 87;
+  overflow: hidden;
+  background: var(--color-canvas);
+  pointer-events: none;
+}
+.travel, .tilt {
+  position: absolute;
+  inset: 0;
+}
+.travel {
+  transform: translate3d(calc(-1 * var(--over)), 0, 0);
+  will-change: transform;
+}
+.tilt {
+  transform-origin: 0 50%;
+  transform: rotate(6deg);
+}
+.stage[data-phase="cover"] .travel {
+  animation: sweepLeft 740ms cubic-bezier(.53,.01,.395,1) both;
+}
+.stage[data-phase="reveal"] .travel {
+  animation: sweepRight 760ms cubic-bezier(.55,.01,.38,1) both;
+}
+.stage[data-phase="reveal"] .tilt { transform: rotate(-6deg); }
+@keyframes sweepLeft {
+  from { transform: translate3d(calc(100% + var(--over)), 0, 0); }
+  to { transform: translate3d(calc(-1 * var(--over)), 0, 0); }
+}
+@keyframes sweepRight {
+  from { transform: translate3d(calc(-1 * var(--over)), 0, 0); }
+  to { transform: translate3d(calc(100% + var(--over)), 0, 0); }
+}
+.curtain {
+  position: absolute;
+  inset: calc(-20vh - 15vw) calc(-100vh - 50vw) calc(-20vh - 15vw) 0;
+  background:
+    repeating-linear-gradient(0deg, #ffffff02 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #161619 calc(50% - 55vh), #0d0d0f 50%, #040406 calc(50% + 55vh));
+}
+.pane {
+  position: absolute;
+  top: calc(var(--pane) * -.155);
+  bottom: calc(var(--pane) * -.155);
+  left: calc(var(--pane) * -.5);
+  width: var(--pane);
+  border-radius: calc(var(--pane) * .235);
+  background:
+    linear-gradient(90deg, #ffffff20, #ffffff06 6%, #ffffff03 22%, transparent 46%, #ffffff03 54%, #dfe5ff12 97%, #f4f6ff25),
+    linear-gradient(180deg, #ffffff1a, #eeeeff07 48%, #c7c7e00e);
+  -webkit-backdrop-filter: blur(.6px) brightness(1.05);
+  backdrop-filter: blur(.6px) brightness(1.05);
+  backdrop-filter: url("#page-refraction") brightness(1.015);
+  box-shadow:
+    inset 1.2px 0 1.2px #ffffff80, inset -1px 0 1px #e5e9ff66,
+    inset 3px 0 10px #ffffff0a, inset -4px 0 12px #b9d3ff12,
+    -9px 0 30px #0003, 13px 3px 38px #0008;
+}
+.pane::before {
+  content: "";
+  position: absolute;
+  top: 4%;
+  left: 18%;
+  height: 24%;
+  width: 16%;
+  border-radius: 100px;
+  background: linear-gradient(#ffffff3d, #ffffff03);
+}
+.signature {
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  text-align: center;
+  color: #b9b9bf;
+  font: 400 clamp(11px, .75vw, 15px)/1 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+.stage[data-phase="cover"] .signature {
+  animation: sign 155ms 585ms both;
+}
+.stage[data-phase="hold"] .signature {
+  animation: leaveSignature 160ms 238ms both;
+}
+@keyframes leaveSignature {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes sign {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Word masks affect only the opening of a case, never normal reading or anchors. */
+.page [data-case-heading] > span > span {
+  display: inline-block;
+}
+:global(html[data-passage="hold"]) .page [data-case-heading] > span > span {
+  visibility: hidden;
+}
+:global(html[data-passage="reveal"]) .page [data-case-heading] > span > span {
+  animation-name: raiseWord;
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(.2,.85,.28,1);
+  animation-fill-mode: both;
+}
+@keyframes raiseWord {
+  from { transform: translateY(105%); clip-path: inset(0 0 100%); }
+  to { transform: translateY(0); clip-path: inset(-.1em -.08em -.14em); }
+}
+@media (max-width: 700px) {
+  .stage { --pane: 42vw; }
+}
+.stage[data-phase="hold"] .tilt {
+  transform: rotate(-6deg);
+  transition: transform 380ms ease-in-out;
+}

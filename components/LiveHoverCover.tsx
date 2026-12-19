@@ -294,7 +294,7 @@ export function LiveHoverCover({
       >
         {/* Beats 1–2: the dashboard, its suggestion card, and the product list. */}
         <Layer src="g-screen" variants={v(screenVariants)} z={1} />
-        {!reduce && <Sheen step={step} />}
+        {(!reduce || step === "s0") && <Sheen step={step} />}
         <Layer src="g-suggest" variants={v(suggestVariants)} z={4} />
         <Layer src="h-panel" variants={v(panelVariants)} z={5} />
 

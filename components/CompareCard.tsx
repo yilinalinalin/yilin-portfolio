@@ -42,7 +42,7 @@ export function CompareCard({ compare }: { compare: Compare }) {
           </div>
         </div>
       </div>
-      {takeaway && <p className="mt-5 text-center font-serif text-[1.15em] italic text-[#1c1c1c]">{takeaway}</p>}
+      {takeaway && <p className="mt-5 text-center font-display text-[1.15em] font-medium tracking-[-0.02em] text-[#1c1c1c]">{takeaway}</p>}
     </div>
   );
 }

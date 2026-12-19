@@ -29,9 +29,9 @@ export default async function CasePage({ params }: { params: Params }) {
   if (!cs) {
     return (
       <main className="mx-auto max-w-[1200px] px-5 py-40 md:px-[90px]">
-        <p className="text-xs uppercase tracking-[0.08em] text-subtle">{summary.meta}</p>
-        <h1 className="mt-3 font-serif text-2xl">{summary.title}</h1>
-        <p className="mt-3 max-w-[560px] text-muted">Case study in progress — check back soon.</p>
+        <p className="eyebrow text-muted">{summary.meta}</p>
+        <h1 className="mt-3 case-title">{summary.title}</h1>
+        <p className="reading mt-3 max-w-[560px] text-muted">Case study in progress — check back soon.</p>
         <TransitionLink href="/" className="mt-8 inline-block underline underline-offset-4">
           ← Back to work
         </TransitionLink>
@@ -44,21 +44,27 @@ export default async function CasePage({ params }: { params: Params }) {
     .map((s) => ({ id: s.id, label: s.nav as string, group: s.navGroup }));
 
   return (
-    <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-[64px] px-5 pb-40 pt-12 md:grid-cols-[160px_1fr] md:px-[30px] md:pt-[97px]">
+    <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-[64px] px-5 pb-40 pt-[76px] md:grid-cols-[160px_1fr] md:px-[30px] md:pt-[97px]">
       <CaseSidebar title={cs.title} blurb={cs.sidebarBlurb} items={nav} />
 
       <article className="min-w-0">
-        <Reveal>
+        <div data-case-hero>
           <MediaFrame media={cs.hero} />
-          <h1 className="mt-[34px] font-serif text-xl leading-[1.15] md:text-2xl">{cs.tagline}</h1>
-        </Reveal>
+        </div>
+        <h1 className="mt-[34px] case-title" aria-label={cs.tagline} data-case-heading>
+          {cs.tagline.split(" ").map((word, i) => (
+            <span key={i} aria-hidden="true">
+              <span style={{ animationDelay: `${200 + i * 26}ms` }}>{word}</span>{" "}
+            </span>
+          ))}
+        </h1>
 
         <Reveal className="mt-8 grid grid-cols-1 gap-6 border-t border-rule pt-6 sm:grid-cols-3">
           {cs.meta.map((m) => (
             <div key={m.label}>
-              <p className="text-xs uppercase tracking-[0.08em] text-subtle">{m.label}</p>
+              <p className="eyebrow text-muted">{m.label}</p>
               {m.value.map((v) => (
-                <p key={v} className="mt-1.5 text-sm leading-[1.4]">
+                <p key={v} className="mt-1.5 text-sm leading-[1.5]">
                   {v}
                 </p>
               ))}
