@@ -206,10 +206,6 @@
 }
 .stage {
   touch-action: pan-y pinch-zoom;
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 44' width='38' height='44'%3E%3Cpath d='M4 3L33 25L18 26L12 39Z' stroke='%23000000' stroke-width='5' stroke-linejoin='round' opacity='.28'/%3E%3Cpath d='M4 3L33 25L18 26L12 39Z' fill='%23121214' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E")
-      4 3,
-    auto;
 }
 .stage:focus-visible {
   outline: 1px solid #aaa;
