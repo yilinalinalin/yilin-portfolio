@@ -226,7 +226,8 @@ export function mountLens(stage: HTMLDivElement, intro: HTMLElement, foot: HTMLE
   const context = glass.getContext("webgl", {
     alpha: true,
     antialias: false,
-    premultipliedAlpha: false,
+    // Keep the drawing buffer in the same alpha format as the browser compositor.
+    premultipliedAlpha: true,
     preserveDrawingBuffer: true,
   });
   let draw: () => void, refresh: () => void;
@@ -293,7 +294,14 @@ void main(){
    float pool=smoothstep(.88,1.03,p.y)*exp(-sd*(13.-4.*speed));
    float caustic=rays*pool*(.18+.29*light+.21*speed);
    float glow=exp(-sd*48.)*(.025+.10*key)+caustic;
-   gl_FragColor=vec4((vec3(.83,.82,.84)+.12*prism)*glow/(shadow+glow+.0001),min(.82,shadow+glow));return;
+   // Emit the light contribution directly. Normalizing by near-zero alpha
+   // leaves bright RGB in transparent pixels on some compositing paths.
+   vec3 spill=(vec3(.83,.82,.84)+.12*prism)*glow;
+   // Fade before the scissor boundary, including while the lens is tilted.
+   vec2 outside=abs(local)-stretch;
+   float fade=1.-smoothstep(.25,.41,max(outside.x,outside.y));
+   gl_FragColor=vec4(spill,min(.82,shadow+glow))*fade;
+   return;
  }
  float depth=max(d,0.);
  float edge=exp(-depth*18.);
@@ -365,7 +373,8 @@ void main(){
  col=col*(1.-label.a)+label.rgb;
  col*=.975+.025*sin(screen.y*3.12);
  col+=vec3(.23,.25,.31)*ripple*band(front,.043);
- gl_FragColor=vec4(col,1.-smoothstep(-aa,aa,sd));
+ float coverage=1.-smoothstep(-aa,aa,sd);
+ gl_FragColor=vec4(clamp(col,0.,1.)*coverage,coverage);
 }`;
     const program = gl.createProgram()!;
     for (let [type, src] of [
