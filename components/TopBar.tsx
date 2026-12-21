@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TransitionLink } from "./PageTransition";
 import { projects, site } from "@/content/site";
+import projectStyles from "./ProjectNavigation.module.css";
 import { MenuPanel } from "./MenuPanel";
 
 /**
@@ -127,37 +128,13 @@ export function TopBar() {
   const expanded = atTop || hover;
   const linkClass = "flex h-full items-center px-3 text-white/60 transition-colors hover:text-white";
 
-  return (
-    <>
-    <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-start justify-between px-[14px] pt-[17px] font-mono text-[11px] uppercase leading-none tracking-[0.06em]">
-      {/* Left. At the top of the page: the logo and the links, open on the page. Scrolled: they fold into
-          a small dark box with the logo, the page you're on and a dot; hovering the box opens it again. */}
-      <motion.div
-        layout
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        className="pointer-events-auto flex h-[41px] items-center overflow-hidden rounded-[4px] pl-3"
-        initial={false}
-        animate={{ backgroundColor: expanded && atTop ? "rgba(20,20,20,0)" : "rgba(20,20,20,1)" }}
-        transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] }, backgroundColor: { duration: 0.3 } }}
-      >
-        <TransitionLink href="/" aria-label={`${site.name}, home`} className="flex h-full shrink-0 items-center pr-3 text-white">
-          <motion.span layout="position">
-            <Logo />
-          </motion.span>
-        </TransitionLink>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {expanded ? (
-            <motion.nav
-              key="links"
-              aria-label="Main"
-              className="flex h-full items-center pl-6 pr-2"
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {LINKS.map((m) =>
+  const projectLabel = {
+    "/work/tap-product-selection-pool": "TAP",
+    "/work/live-diagnosis": "LIVE Diagnosis",
+    "/work/capybara-ai": "Capybara.AI",
+    "/work/tiktok-responsive-design": "Responsive",
+  }[path];
+  const links = LINKS.map((m) =>
                 m.copy ? (
                   <button
                     key={m.label}
@@ -188,7 +165,53 @@ export function TopBar() {
                     {m.label}
                   </TransitionLink>
                 )
-              )}
+              );
+
+  return (
+    <>
+    <header className={`${projectLabel ? projectStyles.bar : ""} site-header pointer-events-none fixed inset-x-0 top-0 z-[90] flex items-start justify-between px-[14px] pt-[17px] font-mono text-[11px] uppercase leading-none tracking-[0.06em]`}>
+      {/* Left. At the top of the page: the logo and the links, open on the page. Scrolled: they fold into
+          a small dark box with the logo, the page you're on and a dot; hovering the box opens it again. */}
+      {projectLabel ? (
+        <div className={projectStyles.trail}>
+          <TransitionLink href="/" aria-label="Yilin Wang, home"><Logo /></TransitionLink>
+          <TransitionLink href="/#work" className="text-white/70">Work</TransitionLink>
+          <a href={projectLabel === "TAP" ? "#tap-start" : "#case-start"} className="whitespace-nowrap text-white/50" aria-label={`${projectLabel}, back to top`}>{projectLabel}</a>
+          <button type="button" popoverTarget="project-links" aria-label="More links" className="ml-auto grid size-11 cursor-pointer place-items-center text-white/50 hover:text-white">
+            <span className="size-1 rounded-full bg-current" />
+          </button>
+          <nav id="project-links" popover="auto" aria-label="Main" className={projectStyles.links}
+            onClick={(event) => { if ((event.target as Element).closest("a")) event.currentTarget.hidePopover(); }}>
+            {links}
+          </nav>
+        </div>
+      ) : (
+      <motion.div
+        layout
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        className="pointer-events-auto flex h-[41px] items-center overflow-hidden rounded-[4px] pl-3"
+        initial={false}
+        animate={{ backgroundColor: expanded && atTop ? "rgba(20,20,20,0)" : "rgba(20,20,20,1)" }}
+        transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] }, backgroundColor: { duration: 0.3 } }}
+      >
+        <TransitionLink href="/" aria-label={`${site.name}, home`} className="flex h-full shrink-0 items-center pr-3 text-white">
+          <motion.span layout="position">
+            <Logo />
+          </motion.span>
+        </TransitionLink>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {expanded ? (
+            <motion.nav
+              key="links"
+              aria-label="Main"
+              className="flex h-full items-center pl-6 pr-2"
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {links}
             </motion.nav>
           ) : (
             <motion.div
@@ -205,6 +228,7 @@ export function TopBar() {
           )}
         </AnimatePresence>
       </motion.div>
+      )}
 
       {/* Right: New York time, then the menu button: a dark box like the one on the left, labelled
           "About", that lightens on hover so it reads as something to press. */}

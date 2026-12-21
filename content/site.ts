@@ -79,7 +79,7 @@ export const projects: ProjectSummary[] = [
     slug: "tap-product-selection-pool",
     title: "TAP Product Selection Pool",
     meta: "TikTok/2024",
-    description: "Two product pools designed to shorten TikTok Shop affiliate agencies' workflow by 40%.",
+    description: "Two connected product pools helped TikTok Shop affiliate agencies complete tasks in half as many steps.",
     covers: ["/images/covers/tap-pools.jpg", "/images/tap-2.png"],
     hoverCover: "tap",
     wide: true,
@@ -93,7 +93,7 @@ export const projects: ProjectSummary[] = [
     title: "LIVE Diagnosis",
     meta: "TikTok/2024",
     description:
-      "A live-stream data analysis and diagnosis feature that increased live-stream length by 1.5%.",
+      "Showing one suggestion at a time raised adoption from 20.8% to 26.9% during TikTok Shop livestreams.",
     covers: ["/videos/live-diagnosis-product-pin.mp4", "/images/live-diagnosis-2.png"],
     poster: "/images/covers/live-diagnosis-poster.jpg",
     hoverCover: "live",
@@ -102,6 +102,16 @@ export const projects: ProjectSummary[] = [
     wide: true,
     // Fits the whole artwork inside the wide 1.79 cover the large cards share.
     coverZoom: 0.78,
+    hasCaseStudy: true,
+  },
+  {
+    slug: "tiktok-responsive-design",
+    title: "Responsive Desktop",
+    meta: "TikTok/2024",
+    description: "Creators can keep products, video and chat in view as they resize the LIVE console.",
+    covers: ["/images/responsive/design-2.webp", null],
+    hoverCover: "responsive",
+    group: "initiative",
     hasCaseStudy: true,
   },
   {
@@ -115,18 +125,6 @@ export const projects: ProjectSummary[] = [
     group: "initiative",
     // Fits the whole phone inside the wide homepage cover.
     coverZoom: 0.78,
-    hasCaseStudy: false,
-  },
-  {
-    // Add the case study, then set hasCaseStudy: true.
-    slug: "tiktok-responsive-design",
-    title: "TikTok Live Stream Desktop Responsive Revamp 🚧",
-    meta: "TikTok/2024",
-    description: "New responsive design principles that kept 100% of key modules visible on small screens.",
-    covers: [null, null],
-    hoverCover: "responsive",
-    progressLabel: "Under construction",
-    group: "initiative",
     hasCaseStudy: false,
   },
   {

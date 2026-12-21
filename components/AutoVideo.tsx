@@ -8,12 +8,14 @@ import { useEffect, useRef, type CSSProperties } from "react";
 export function AutoVideo({
   src,
   poster,
+  controls,
   label,
   className,
   style,
 }: {
   src: string;
   poster?: string;
+  controls?: boolean;
   label: string;
   className?: string;
   style?: CSSProperties;
@@ -23,17 +25,30 @@ export function AutoVideo({
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    let manualPause = controls && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visible = false;
+    const onPause = () => { if (visible) manualPause = true; };
+    const onPlay = () => { manualPause = false; };
+    if (controls) {
+      v.addEventListener("pause", onPause);
+      v.addEventListener("play", onPlay);
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) v.play().catch(() => {});
-        else v.pause();
+        visible = entry.isIntersecting;
+        if (!visible) v.pause();
+        else if (!manualPause) v.play().catch(() => {});
       },
       // Start a little before it scrolls in, so it's already moving when it appears.
-      { rootMargin: "200px 0px" }
+      { rootMargin: controls ? "0px" : "200px 0px" }
     );
     io.observe(v);
-    return () => io.disconnect();
-  }, []);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("play", onPlay);
+    };
+  }, [controls]);
 
   return (
     <video
@@ -43,6 +58,7 @@ export function AutoVideo({
       aria-label={label}
       className={className}
       style={style}
+      controls={controls}
       loop
       muted
       playsInline

@@ -1,3 +1,4 @@
+import { responsiveDesktop } from "./responsive-desktop";
 import type { CaseStudy } from "./types";
 import { liveDiagnosis } from "./live-diagnosis";
 import { capybaraAi } from "./capybara-ai";
@@ -10,4 +11,5 @@ export const caseStudies: Record<string, CaseStudy> = {
   [capybaraAi.slug]: capybaraAi,
   [tapProductPool.slug]: tapProductPool,
   [datasense.slug]: datasense,
+  [responsiveDesktop.slug]: responsiveDesktop,
 };

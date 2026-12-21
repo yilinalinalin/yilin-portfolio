@@ -1,278 +1,154 @@
-import type { CaseStudy } from "./types";
+import type { CaseStudy, Media } from "./types";
 
-// Media with no `src` renders as a labeled placeholder.
-// Drop your exports into /public/images or /public/videos and add the path.
+const demo = (file: string, label: string, aspect = "1/1"): Media => ({
+  type: "video",
+  src: `/videos/live-diagnosis/${file}.mp4`,
+  label,
+  aspect,
+  controls: true,
+});
+
+const still = (file: string, label: string, aspect = "1/1"): Media => ({
+  type: "image",
+  src: `/images/live-diagnosis/${file}.jpg`,
+  label,
+  aspect,
+});
 
 export const liveDiagnosis: CaseStudy = {
   slug: "live-diagnosis",
   title: "LIVE Diagnosis",
-  tagline: "Turning live-stream data into actionable items for creators.",
-  sidebarBlurb: "Turning live-stream data into actionable items for creators.",
-  hero: {
-    type: "video",
-    label: "LIVE suggestion — pinning a product from the live console",
-    aspect: "970/487",
-    src: "/videos/live-diagnosis/hero-pin-product-demo.mp4",
-    autoplay: true,
+  tagline: "Turning livestream data into real-time recommendations for creators.",
+  intro: {
+    projectMeta: "TikTok Shop · 2024",
+    label: "TikTok Shop · LIVE Diagnosis",
+    summary: "I worked with a senior designer on a suggestion card for TikTok Shop LIVE. When viewers add the same item to their carts, the card lets a moderator pin it in one click.",
   },
+  sidebarBlurb: "One-click actions above LIVE chat.",
+  hero: demo("hero-pin-product-demo", "A moderator pins a product directly from a LIVE suggestion above chat.", "16/9"),
   meta: [
-    { label: "Collaborator", value: ["Yilin Wang", "Jingyi Zhou (sr. designer)"] },
-    { label: "Timeline", value: ["2 month, 2024"] },
-    { label: "Scope", value: ["Solution ideation, UX design, usability testing"] },
+    { label: "My role", value: ["Product designer", "Ideation, UX design and usability testing"] },
+    { label: "Team", value: ["Jingyi Zhou, senior designer", "1 PM and 3 researchers"] },
+    { label: "Timeline", value: ["2 months · 2024"] },
   ],
   sections: [
     {
-      id: "key-metrics",
-      nav: "Key Metrics",
-      blocks: [
-        { kind: "heading", eyebrow: "Key design metrics", title: "What the design moved" },
-        {
-          kind: "metrics",
-          items: [
-            {
-              label: "Suggestion adoption",
-              value: "20.8% → 26.9%",
-              body: "Adoption rate after going from multiple suggestion cards to a single card.",
-            },
-            {
-              label: "Livestream length",
-              value: "+1.5%",
-              body: "Longer livestreams for creators with the suggestion card feature.",
-            },
-          ],
-        },
-      ],
-    },
-    {
       id: "problem",
-      nav: "Problem",
+      nav: "The challenge",
       blocks: [
         {
           kind: "heading",
-          eyebrow: "Problem",
-          title:
-            "TikTok Shop gives sellers detailed LIVE analytics, but for entry-level teams, more data isn't leading to better streams.",
+          eyebrow: "The challenge",
+          title: "A moderator can’t pause a livestream to interpret a dashboard.",
           body: [
-            "As a result, streams generate lower GMV, and many new creators give up on TikTok LIVE altogether.",
+            "While the host demonstrates a product, the moderator answers questions, manages promotions and decides what to pin next. A dip in a metric gives them one more problem to solve.",
+            "Working with a PM and three researchers, we found that newer sellers struggled to judge which numbers needed attention. Even when they spotted a problem, they rarely had time to work out a response.",
           ],
         },
-        { kind: "media", media: {
-            type: "image",
-            label: "LIVE analytics dashboard",
-            aspect: "2000/1275",
-            src: "/images/live-diagnosis/analytics-dashboard.jpg",
-          } },
-      ],
-    },
-    {
-      id: "user-research",
-      nav: "User Research",
-      blocks: [
         {
-          kind: "heading",
-          eyebrow: "User Research",
-          title: "Working with a PM and 3 user researchers, we found two reasons the data wasn't helping.",
-        },
-        {
-          kind: "cards",
-          withMedia: true,
-          items: [
-            {
-              media: {
-                type: "image",
-                label: "Research photo — sellers on LIVE",
-                aspect: "4/3",
-                src: "/images/live-diagnosis/research-sellers.jpg",
-              },
-              title: "They don't know what the numbers mean, or what to do about them",
-              body: "Entry-level sellers can't tell whether a metric is good or bad, and don't know which actions would improve it.",
-            },
-            {
-              media: {
-                type: "image",
-                label: "Research photo — studio setup",
-                aspect: "4/3",
-                src: "/images/live-diagnosis/research-studio.jpg",
-              },
-              title: "There's no time to analyze data during a LIVE",
-              body: "While they're running the stream, managing products and chat, teams can't stop to read complex data and decide what to do next.",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "hmw",
-      nav: null,
-      blocks: [
-        {
-          kind: "heading",
-          eyebrow: "Problem",
-          title:
-            "How might we turn LIVE data into clear next steps that sellers can act on in seconds, without adding to their cognitive burden?",
-        },
-        {
-          kind: "cards",
-          items: [
-            { title: "Primary success metric", body: "GMV per stream, average watch time, and conversion rate." },
-            {
-              title: "Leading indicators",
-              body: "How often solutions are acted on, the time from problem to action, and the share of creators who complete the solution flow.",
-            },
+          kind: "details",
+          title: "What sellers had to manage during a LIVE",
+          label: "See the analytics dashboard and research observations",
+          blocks: [
+            { kind: "media", media: still("analytics-dashboard", "TikTok Shop LIVE analytics dashboard", "2000/1275") },
+            { kind: "cards", withMedia: true, items: [
+              { title: "Reading the numbers", body: "New sellers lacked a benchmark for deciding when a metric called for action.", media: still("research-sellers", "Sellers running a livestream", "4/3") },
+              { title: "Finding time to respond", body: "Chat, products and promotions already competed for the moderator’s attention.", media: still("research-studio", "A seller’s livestream setup", "4/3") },
+            ] },
           ],
         },
       ],
     },
     {
       id: "solution-ideation",
-      nav: "Solution Ideation",
+      nav: "When to intervene",
       blocks: [
-        { kind: "heading", eyebrow: "Solution Ideation", title: "During LIVE or After LIVE?" },
         {
-          kind: "captioned",
-          media: {
-            type: "video",
-            label: "Direction 1 — LIVE Pulse walkthrough",
-            aspect: "1/1",
-            src: "/videos/live-diagnosis/direction-1-live-pulse.mp4",
-          },
-          title: "Direction 1 - LIVE Pulse",
-          body: "Display key metrics that need attention after each live-stream for creators to learn and review.",
+          kind: "heading",
+          eyebrow: "01 · Timing",
+          title: "A post-stream report comes too late to help the viewers still watching.",
+          body: ["We explored two moments for feedback. A recap could help sellers prepare for their next LIVE. But if viewers were adding a product to their carts right now, the moderator could pin it and ask the host to explain it while those viewers were still there."],
         },
         {
           kind: "captioned",
-          media: {
-            type: "video",
-            label: "Direction 2 — LIVE Actions walkthrough",
-            aspect: "1/1",
-            src: "/videos/live-diagnosis/direction-2-live-actions.mp4",
-          },
-          title: "Direction 2 - LIVE Actions",
-          body: "Notify users when key metrics need attention during the live stream, with actionable solutions.",
+          media: { type: "video", src: "/videos/live-diagnosis-live-suggestion.mp4", label: "Different LIVE suggestions appear in the same space above chat", aspect: "1/1", controls: true },
+          title: "LIVE Actions",
+          body: "I worked on pairing each signal with a concrete response. A low follow rate calls for a reminder from the host. Interest in a particular item calls for a button to pin it.",
+        },
+        {
+          kind: "details",
+          title: "Two moments for feedback",
+          label: "Compare the post-stream recap and the in-stream prototype",
+          blocks: [
+            { kind: "cards", withMedia: true, items: [
+              { title: "LIVE Pulse · After the stream", body: "Review metrics that need attention before the next session.", media: demo("direction-1-live-pulse", "LIVE Pulse recap prototype") },
+              { title: "LIVE Actions · During the stream", body: "Respond to a change while the audience is still watching.", media: demo("direction-2-live-actions", "LIVE Actions in-stream prototype") },
+            ] },
+          ],
         },
       ],
     },
     {
       id: "design-exploration",
-      nav: "Design Exploration",
+      nav: "One suggestion",
+      impact: { value: "20.8% → 26.9%", label: "Suggestion adoption", action: "Compare the two designs" },
       blocks: [
         {
           kind: "heading",
-          eyebrow: "Design Evolution",
-          title: "Multiple suggestions vs. single suggestion",
-          body: [
-            "During a LIVE, the moderator is already juggling chat, products, and promotions. At the beginning, we showed a suggestion for every underperforming metric. Testing showed that sellers spent longer deciding which to act on, and often acted on none.",
-            "So we show only the highest-impact suggestion at a time, ranked by how far the metric has fallen.",
-          ],
+          eyebrow: "02 · Prioritization",
+          title: "When we showed every suggestion, sellers often chose none.",
+          body: ["Our first design gave each underperforming metric its own card. In usability testing, sellers spent time weighing the options while the stream moved on. We used the size of each metric’s drop to decide which suggestion to show first."],
         },
-        {
-          kind: "pair",
-          items: [
-            {
-              type: "image",
-              label: "Before — stacked suggestions",
-              aspect: "1/1",
-              src: "/images/live-diagnosis/stacked-suggestions.jpg",
-            },
-            {
-              type: "image",
-              label: "After — single suggestion",
-              aspect: "1/1",
-              src: "/images/live-diagnosis/single-suggestion.jpg",
-            },
-          ],
-        },
+        { kind: "cards", withMedia: true, items: [
+          { title: "Before · 20.8% adoption", body: "The moderator had to choose between pinning a product, starting a giveaway and creating a new one.", media: still("stacked-suggestions", "Three stacked cards for entry rate, purchase rate and retention") },
+          { title: "After · 26.9% adoption", body: "One card explains why a product matters now and lets the moderator pin it immediately.", media: still("single-suggestion", "One card identifies the product viewers added to their carts and offers a Pin No. 3 button") },
+        ] },
+      ],
+    },
+    {
+      id: "placement",
+      nav: "Card placement",
+      blocks: [
         {
           kind: "heading",
-          small: true,
-          title: "Where to place the feature?",
-          body: [
-            "We needed a suggestion card to be seen without being intrusive.",
-            "Among the three options, the popover hid the suggestion behind a click, and the banner covered the stream. Eventually, we decided to add a fixed slot beside the chat. This ensures visibility without disruption.",
+          eyebrow: "03 · Placement",
+          title: "We put the suggestion where moderators already look.",
+          body: ["A popover required an extra click to reveal the advice. A banner covered part of the broadcast. A fixed space above chat kept the action visible while leaving the video clear."],
+        },
+        {
+          kind: "details",
+          title: "Where should a suggestion appear?",
+          label: "Explore the popover, banner and fixed chat placement",
+          blocks: [
+            { kind: "cards", withMedia: true, items: [
+              { title: "Popover", body: "The moderator had to notice a change in the top bar and click to see the suggestion.", media: demo("option-a-popover", "Prototype showing a suggestion in a popover") },
+              { title: "Banner", body: "The suggestion was hard to miss, but it obscured the host’s demonstration.", media: demo("option-b-banner", "Prototype showing a banner over the broadcast") },
+            ] },
+            { kind: "captioned", title: "Above chat", body: "The moderator could see both the suggestion and the broadcast without switching views.", media: still("module-above-chat", "Final placement directly above LIVE chat") },
           ],
-        },
-        {
-          kind: "captioned",
-          media: {
-            type: "video",
-            label: "Option A — popover",
-            aspect: "1/1",
-            src: "/videos/live-diagnosis/option-a-popover.mp4",
-          },
-          body: "When a metric falls behind, its tile in the top bar turns red, and one click opens a recommendation right where the team is already looking, without leaving the live console.",
-        },
-        {
-          kind: "captioned",
-          media: {
-            type: "video",
-            label: "Option B — banner",
-            aspect: "1/1",
-            src: "/videos/live-diagnosis/option-b-banner.mp4",
-          },
-          body: "A suggestion banner slides in over the live video, right where the team is watching, with one click to act or dismiss.",
-        },
-        {
-          kind: "captioned",
-          media: {
-            type: "image",
-            label: "Option C — fixed module above chat",
-            aspect: "1/1",
-            src: "/images/live-diagnosis/module-above-chat.jpg",
-          },
-          body: "Suggestions live in a dedicated module above LIVE chat, so the next action is always in view without switch tap and covering the video.",
         },
       ],
     },
     {
       id: "final-design",
-      nav: "Final Design",
+      nav: "Final experience",
+      impact: { value: "+1.5%", label: "Livestream length", action: "Watch the final flow" },
       blocks: [
-        { kind: "heading", eyebrow: "Final design" },
         {
-          kind: "media",
-          media: {
-            type: "video",
-            label: "Final flow walkthrough",
-            aspect: "16/9",
-            src: "/videos/live-diagnosis/final-flow.mp4",
-          },
+          kind: "heading",
+          eyebrow: "Final experience",
+          title: "From a viewer’s cart to a pinned product in one click.",
+          body: ["In this example, 30 viewers have added the same product to their carts. The card tells the moderator which item to pin and prompts the host to explain it. The moderator can pin it directly above chat."],
         },
-        {
-          kind: "captioned",
-          media: {
-            type: "video",
-            label: "Suggestion type variations",
-            aspect: "580/520",
-            src: "/videos/live-diagnosis-live-suggestion.mp4",
-          },
-          body: "Compatible for different suggestion types.",
-          alignCaption: "end",
-        },
+        { kind: "media", media: demo("final-flow", "A product suggestion appears above chat, the moderator pins the item, and the card confirms the action.", "16/9") },
+        { kind: "heading", body: ["Across the feature as a whole, creators with access to suggestion cards streamed 1.5% longer."] },
       ],
     },
     {
       id: "key-learnings",
-      nav: "Key Learnings",
+      nav: null,
       blocks: [
-        { kind: "heading", eyebrow: "Key learnings", title: "What I took away" },
-        {
-          kind: "learnings",
-          // Drafted from the sections above. Edit freely.
-          items: [
-            {
-              title: "One clear action beats a list of options",
-              body: "Going from multiple suggestion cards to a single one lifted adoption from 20.8% to 26.9%. Mid-stream, every extra choice is a decision the team has no time to make.",
-            },
-            {
-              title: "Design for the moment, not the dashboard",
-              body: "Teams can't stop to analyze data while they're running a LIVE. Guidance had to arrive in real time, beside chat, where they were already looking.",
-            },
-            {
-              title: "Data only helps when it says what to do next",
-              body: "Entry-level sellers couldn't tell whether a number was good or bad. Pairing a metric with one concrete action mattered more than showing more metrics.",
-            },
-          ],
-        },
+        { kind: "heading", eyebrow: "Reflection", title: "What decision can we take off the moderator’s plate?", body: ["I started by asking how to explain each metric. Watching sellers hesitate between cards changed my question. Choosing which issue deserved attention was already work, and the interface could do that part for them."] },
       ],
     },
   ],

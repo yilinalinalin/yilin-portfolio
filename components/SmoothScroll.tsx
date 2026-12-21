@@ -44,7 +44,7 @@ export function SmoothScroll() {
     const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
     const step = (now: number) => {
-      if (document.documentElement.hasAttribute("data-passage-locked")) {
+      if (document.documentElement.hasAttribute("data-passage-locked") || document.querySelector("dialog[open]")) {
         current = target = window.scrollY;
         frame = 0;
         return;
@@ -60,7 +60,7 @@ export function SmoothScroll() {
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.defaultPrevented) return;
+      if (e.ctrlKey || e.defaultPrevented || document.querySelector("dialog[open]")) return;
       if (document.documentElement.hasAttribute("data-passage-locked")) {
         e.preventDefault();
         return;
@@ -89,10 +89,22 @@ export function SmoothScroll() {
       }
     };
 
+    // Let a chapter jump take over immediately, even mid-glide.
+    const stopGlide = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) stopGlide();
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", stopGlide);
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", stopGlide);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
     };

@@ -28,6 +28,7 @@ export function MediaFrame({ media, className = "" }: { media: Media; className?
           className="h-full w-full rounded-[4px] object-contain"
           src={media.src}
           poster={media.poster}
+          controls={media.controls}
           label={media.label}
         />
       </div>
@@ -41,6 +42,7 @@ export function MediaFrame({ media, className = "" }: { media: Media; className?
         className={`w-full rounded-[8px] ${contain ? "object-contain" : "bg-well object-cover"} ${className}`}
         src={media.src}
         poster={media.poster}
+        controls={media.controls}
         label={media.label}
       />
     );

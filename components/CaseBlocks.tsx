@@ -1,3 +1,5 @@
+import { ContainerRule } from "./ConsoleSizes";
+import { CaseDialog } from "./CaseDialog";
 import type { Block } from "@/content/types";
 import { Carousel } from "./Carousel";
 import { MediaFrame } from "./MediaFrame";
@@ -15,6 +17,34 @@ const body = "reading text-muted";
 // section starts a new part too, so it gets the same gap: 20px from space-y-5 + 90px.
 export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
   switch (block.kind) {
+    case "controlPriority":
+      return (
+        <Reveal>
+          <div className="relative">
+            <MediaFrame media={block.media} />
+            {/* Match the source diagram's coordinates so the translations scale with its guides. */}
+            <svg aria-hidden="true" viewBox="0 0 1044 536" className="absolute inset-0 h-full w-full"
+              textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="28" fill="#004e78">
+              <rect x="222" y="54" width="342" height="124" rx="9" fill="#ceeeff" />
+              <text x="393" y="89" fontWeight="600">Min. width 76 px</text>
+              <text x="393" y="127">Truncate the name</text>
+              <text x="393" y="161">with an ellipsis.</text>
+              <rect x="578" y="182" width="176" height="48" rx="9" fill="#ceeeff" />
+              <text x="666" y="216" fontWeight="600">Min. 24 px</text>
+            </svg>
+          </div>
+        </Reveal>
+      );
+    case "containerRule":
+      return <ContainerRule />;
+    case "details":
+      return (
+        <CaseDialog label={block.label} title={block.title}>
+          {block.blocks.map((child, i) => (
+            <CaseBlock key={i} block={child} first={i === 0} />
+          ))}
+        </CaseDialog>
+      );
     case "heading":
       return (
         <Reveal className={block.small ? "pt-10" : block.eyebrow && !first ? "pt-[90px]" : ""}>
@@ -419,19 +449,50 @@ export function CaseBlock({ block, first }: { block: Block; first?: boolean }) {
           </div>
         </Reveal>
       );
-    case "stats":
+    case "retention": {
+      const { items } = block;
+      const firstDay = items[0].day;
+      const span = items[items.length - 1].day - firstDay || 1;
+      const ceiling = Math.max(50, ...items.map(({ percent }) => Math.ceil(percent / 10) * 10));
+      const points = items.map(({ day, percent }) => ({
+        day, percent,
+        x: ((day - firstDay) / span) * 100,
+        y: (1 - percent / ceiling) * 100,
+      }));
       return (
-        <Reveal className={`grid grid-cols-1 gap-[6px] ${block.items.length === 2 ? "sm:grid-cols-2" : block.items.length === 4 ? "sm:grid-cols-2 md:grid-cols-4" : "sm:grid-cols-3"}`}>
-          {block.items.map((s) => (
-            <div
-              key={s.label}
-              className="@container flex flex-col items-center justify-center rounded-[3px] bg-teal-tile px-6 py-10 text-center"
-            >
-              <p className="metric text-ink" data-series={s.value.length > 7}>{s.value}</p>
-              <p className="mt-3 max-w-[220px] text-sm leading-[1.3] text-ink/80">{s.label}</p>
+        <Reveal>
+          <figure className="@container rounded-xl border border-rule bg-[#0c1426]">
+            <figcaption className="eyebrow px-[5%] pt-6 text-ink">App retention</figcaption>
+            <div className="relative mt-7 mr-10 mb-14 ml-14 h-[clamp(200px,34cqw,310px)] sm:mr-16 sm:ml-20">
+              <div aria-hidden="true">
+                {Array.from({ length: ceiling / 10 + 1 }, (_, i) => (
+                  <div key={i} className="absolute inset-x-0 border-t border-white/10"
+                    style={{ bottom: `${(i * 1000) / ceiling}%` }}>
+                    <span className="absolute right-full mr-3 -translate-y-1/2 text-xs tabular-nums text-[#a5b2c9]">
+                      {i * 10}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+                <polyline points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
+                  fill="none" stroke="#699fff" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <ol>
+                {points.map(({ day, percent, x, y }) => (
+                  <li key={day} className="absolute inset-y-0" style={{ left: `${x}%` }}>
+                    <span className="absolute top-full mt-3 -translate-x-1/2 whitespace-nowrap text-xs text-[#bcc6d9] sm:text-sm">Day {day}</span>
+                    <span className="absolute bottom-0 border-l border-dashed border-[#699fff]/35" style={{ top: `${y}%` }}>
+                      <span aria-hidden className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#699fff] bg-[#0c1426]" />
+                      <span className="absolute bottom-full mb-2.5 -translate-x-1/2 px-1 font-display text-[clamp(16px,3cqw,25px)] leading-tight text-white">{percent}%</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
+          </figure>
         </Reveal>
       );
+    }
   }
 }

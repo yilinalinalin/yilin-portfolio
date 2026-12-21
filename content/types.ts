@@ -10,6 +10,7 @@ export type Media = {
   poster?: string;
   /** No longer needed: every video now plays muted on a loop while on screen. Kept so existing entries still type-check. */
   autoplay?: boolean;
+  controls?: boolean;
   /** "contain" shows the whole image or video instead of cropping it to fill the frame. */
   fit?: "cover" | "contain";
   /** Frame color behind a "contain" image or video (white by default), e.g. the video's own background. */
@@ -26,6 +27,9 @@ export type Compare = {
 };
 
 export type Block =
+  | { kind: "controlPriority"; media: Media }
+  | { kind: "containerRule" }
+  | { kind: "details"; title: string; label: string; blocks: Block[] }
   /** In `body`, a string is a paragraph and a string[] is a bullet list. */
   | { kind: "heading"; eyebrow?: string; title?: string; body?: (string | string[])[]; small?: boolean }
   | { kind: "media"; media: Media }
@@ -46,7 +50,7 @@ export type Block =
       /** A text link under the caption, e.g. to a section further down ("#highlight-filters"). */
       link?: { label: string; href: string };
     }
-  | { kind: "stats"; items: { value: string; label: string }[] }
+  | { kind: "retention"; items: { day: number; percent: number }[] }
   /**
    * Headline metrics in one bordered card: a label, a big number, then what it measures. Two or three
    * sit in a row, four make a 2×2 grid. `link` adds a "view more" link, e.g. to a section ("#ask-capy").
@@ -151,6 +155,8 @@ export type Block =
   | { kind: "prototype"; name: "agent-pick-list"; caption?: string };
 
 export type CaseSection = {
+  /** Link this outcome to the design section that explains it. */
+  impact?: { value: string; label: string; action: string };
   id: string;
   /** Label in the sidebar; null keeps the section out of the sidebar. */
   nav: string | null;
@@ -163,8 +169,11 @@ export type CaseStudy = {
   slug: string;
   title: string;
   tagline: string;
+  /** When present, lead with the outcome and role above the cover. */
+  intro?: { label: string; summary: string; projectMeta: string };
   sidebarBlurb: string;
   hero: Media;
+  overviewLabel?: "Design scope";
   meta: { label: string; value: string[] }[];
   sections: CaseSection[];
 };
